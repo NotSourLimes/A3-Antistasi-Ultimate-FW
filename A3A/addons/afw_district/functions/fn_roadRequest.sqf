@@ -25,16 +25,21 @@ if (_action in ["field","observe","defer"]) exitWith {
     AFW_state set ["active","road"];_road set ["plan",_action];
     [if (_action=="field") then {"Sela Manu: Go to the road turning beside Nasua workshop. Open the approach for LR CL01. You can break off in Local actions."} else {"Sela Manu: Look for the road detail at the Nasua workshop turning. When you see it, use Report the road detail to Sela. I'll keep LR CL01 back."}] call _record
 };
-if (_active!="road") exitWith {""};
+if (_action=="leave" && {_active!="road"}) exitWith {""};
 if (_action=="leave") exitWith {
     _road set ["plan","deferred"];AFW_state set ["active",""];
     ["PMC: Breaking off. Sela is holding the load and can offer the road again."] call _record
 };
-if (_action!="report" || {_road get "plan"!="observe"}) exitWith {""};
+if !(_action in ["report","sighting"]) exitWith {""};
 private _site=_road get "site";
 if (_actor distance2D _site>170 || {isNull _actor || {fog>=0.7}}) exitWith {"Report from within sight of the workshop turning."};
 private _witnessed=(values AFW_roadObjects) findIf {alive _x && {_x distance2D _site<60} &&
     {_actor distance _x<([65,170] select (sunOrMoon>0.3))} && {([_actor,"VIEW",_x] checkVisibility [eyePos _actor,aimPos _x])>0.45}};
 if (_witnessed<0) exitWith {"Get a clear view of a member of the road detail before calling Sela."};
+if (_action=="sighting") exitWith {
+    ["road-patrol","PMC eyewitness",_site,"Occupation patrol seen at the workshop turning. Its orders are unknown."] call AFW_fnc_fieldIntel;
+    "Sighting sent to the field tablet."
+};
+if (_active!="road" || {_road get "plan"!="observe"}) exitWith {""};
 _road set ["plan","reported"];AFW_state set ["active",""];
 [format ["%1 · PMC to Sela: I saw an occupation patrol at the Nasua workshop turning, grid %2. LR CL01 is staying back.",[daytime,"HH:MM"] call BIS_fnc_timeToString,mapGridPosition _site]] call _record

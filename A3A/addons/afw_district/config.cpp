@@ -26,6 +26,14 @@ class CfgFunctions {
             class priorityRoad {};
             class roadRequest {};
             class roadTick {};
+            class fieldIntel {};
+            class cameraSample {};
+            class fieldActions {};
+            class freePolice {};
+            class freeWorld {};
+            class reliefTick {};
+            class reliefWorld {};
+            class fieldSnapshot {};
             class roadView {};
             class overdueWorld {};
             class overdueRequest {};

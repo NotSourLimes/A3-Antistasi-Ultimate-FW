@@ -46,7 +46,7 @@ private _truckAway = (_roadDuty getOrDefault ["phase",""]) in ["scheduled","deli
         _y set [2,"LR-SERVICE-01"]; _out = true; continue
     };
     private _ticket = _y # 2;
-    if (_ticket == "NAS-ROAD-01" || {_ticket == "LR-SERVICE-01"} || {_ticket != "" && {_ticket == (_active getOrDefault ["id","-"])}} ||
+    if (_ticket in ["LR-RELIEF-01","NAS-WATCH","NAS-PATROL"] || {_ticket == "NAS-ROAD-01"} || {_ticket == "LR-SERVICE-01"} || {_ticket != "" && {_ticket == (_active getOrDefault ["id","-"])}} ||
         {_ticket == "yard" && {AFW_state get "active" == "nasua"}}) then {_out = true; continue};
     private _serviceMember = (_roadDuty getOrDefault ["crew",createHashMap]) getOrDefault [_x,[]];
     if (_serviceMember isNotEqualTo [] && {!(_serviceMember # 0)}) then {_y set [0,"lost"]; continue};

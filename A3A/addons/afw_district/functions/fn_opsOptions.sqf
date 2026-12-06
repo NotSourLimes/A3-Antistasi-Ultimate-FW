@@ -9,6 +9,26 @@ private _add = {
     params ["_name","_code","_channel",["_why",""]];
     _rows pushBack [_name,_why,_code,_channel];
 };
+private _kit=_board getOrDefault ["camera",[]];
+if (_kit isNotEqualTo [] && {_mode=="supplier"} && {_atHQ} && {_kit # 0=="store"}) then {
+    ["Sign out field camera","cameraIssue","freeField","One shared camera. Deploy facing the road from Local actions."] call _add;
+};
+if (_mode=="field") then {
+    ["Mark a possible destination","note","fieldMap","Click a place on the map. Your team will see it as a hypothesis."] call _add;
+    if (_kit isNotEqualTo []) then {
+        if (_kit # 0=="carried" && {_kit # 1==getPlayerUID player}) then {["Set up field camera","cameraPlace","freeField","Face the road. Camera 01 records visible movement in daylight."] call _add};
+        if (_kit # 0 in ["deployed","broken"] && {player distance2D (_kit # 2)<5}) then {["Recover field camera","cameraRecover","freeField"] call _add};
+    };
+    ["Report a patrol at the Nasua turning","sighting","roadDuty","Send a first-hand sighting without taking a contract."] call _add;
+    ["Report an occupation transport","convoySight","freeField","Report a visible transport to the field tablet."] call _add;
+    { _x params ["_site","_id","_name"];
+        if (!isNull _site && {player distance _site<9}) then {[format ["Ask %1 for the quad keys",_name],"keys-"+_id,"freeField"] call _add};
+    } forEach [[(nearestObjects [player,["Man"],9] select {_x getVariable ["AFW_actorId",""]=="MOM-SHOP-01"}) param [0,objNull],"MOM","Toma"],
+                [(nearestObjects [player,["Man"],9] select {_x getVariable ["AFW_actorId",""]=="NAS-COL-01/clerk"}) param [0,objNull],"NAS","Ema"]];
+    if ((nearestObjects [player,["Man"],9]) findIf {_x getVariable ["AFW_actorId",""] in ["LR-DUTY-01-A","LR-DUTY-01-B"]}>=0) then {
+        ["Discuss the Momea quad","resolve-MOM","freeField"] call _add;["Discuss the Nasua quad","resolve-NAS","freeField"] call _add;
+    };
+};
 private _busy = _active != "" || {_board get "campaignBusy"} || {((_board getOrDefault ["priorities",[]]) param [1,""])!=""};
 private _freight=_board getOrDefault ["priorities",[]];
 if (_freight isNotEqualTo []) then {

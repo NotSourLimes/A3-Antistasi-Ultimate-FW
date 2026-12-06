@@ -1,0 +1,145 @@
+params ["_visitors"];
+if (!isServer || {isRemoteExecuted} || {_visitors isEqualTo []}) exitWith {};
+private _s=AFW_state get "shift";
+private _phase=_s getOrDefault ["phase","waiting"];
+if (_phase=="closed") exitWith {};
+private _north=(((AFW_state get "campaign") get "districts") get "north");
+private _post=_north get "post";
+private _watch=(((AFW_state get "campaign") get "teams") get "Harbour Watch");
+private _ticket="LR-RELIEF-01";
+private _roster=AFW_state get "roster";
+if (_phase=="waiting") exitWith {
+    private _age=(_s getOrDefault ["clock",0])+1;_s set ["clock",_age];
+    if (_age<95 || {count AFW_priorityRoadStops==0}) exitWith {};
+    private _road=AFW_state get "roadDuty";
+    private _guards={_x # 0=="fit" && {_x # 2=="NAS-WATCH"}} count values _post;
+    if (_north get "status"!="operating" || {_road getOrDefault ["control",""]!="held"} || {_guards>=2}) exitWith {
+        _s set ["phase","closed"];_s set ["decision","remain at post"];
+    };
+    private _dest=AFW_priorityRoadStops get "yard";
+    private _origin=(AFW_state get "anchors") get "stationRoad";
+    private _op=createHashMapFromArray [["district","north"],["id",_ticket],["enemyDuty",""],["enemy",[]]];
+    private _ids=[_op,"reserve",2] call AFW_fnc_campaignDuty;
+    if (count _ids!=2) exitWith {_s set ["phase","closed"];_s set ["decision","no spare crew"]};
+    private _actors=createHashMap;
+    {_actors set [_x,["B_T_Soldier_F","enemy",+_origin,0,0,true]]} forEach _ids;
+    private _allies=[];
+    if (_watch # 0=="" && {_watch # 2==""} && {AFW_state get "nasua"=="offered"} && {daytime>=6 && {daytime<18}}) then {
+        private _available=(keys AFW_specs) select {private _rec=_roster getOrDefault [_x,[]];(AFW_specs get _x) # 0=="allies" && {_rec isNotEqualTo [] && {_rec # 0 && {_rec # 3<0.46}}}};
+        if (_available isNotEqualTo []) then {
+            _watch set [2,_ticket];_allies=_available;
+            {private _r=_roster get _x;_actors set [_x,[(AFW_specs get _x) # 1,"ally",+(_r # 1),_r # 2,_r # 3,true]]} forEach _allies;
+            ["watch-shift","Harbour Watch",_dest,"We are covering the workshop opening. We cannot escort another crew this shift."] call AFW_fnc_fieldIntel;
+        };
+    };
+    {_s set _x} forEach [["phase","outbound"],["decision","relieve the Nasua turning"],["origin",+_origin],["destination",+_dest],["position",+_origin],["heading",_origin getDir _dest],
+        ["enemy",_ids],["allies",_allies],["actors",_actors],["seated",+_ids],["damage",0],["mobile",true],["fuel",1],["age",0],["returning",[]]];
+    diag_log format ["[AFW] Shift ordered %1 %2 to Nasua | Harbour Watch %3",_ticket,_ids,_allies];
+};
+[_s,_visitors] call AFW_fnc_reliefWorld;
+private _members=_s get "actors";private _dest=_s get "destination";private _origin=_s get "origin";private _pos=_s get "position";
+private _walk={
+    params ["_id","_goal","_step"];
+    private _r=_members get _id;
+    if (!(_r # 5) || {_id in AFW_reliefObjects}) exitWith {};
+    private _p=_r # 2;_r set [2,_p getPos [_step min (_p distance2D _goal),_p getDir _goal]];
+};
+private _age=(_s get "age")+1;_s set ["age",_age];
+private _releaseWatch={
+    {
+        private _r=_members get _x;private _saved=_roster get _x;
+        _saved set [0,_r # 5];_saved set [1,+(_r # 2)];_saved set [3,_r # 4];
+        private _u=AFW_reliefObjects getOrDefault [_x,objNull];
+        if (!isNull _u) then {
+            if (alive _u && {_visitors findIf {_x distance2D _u<160}>=0}) then {
+                _u setVariable ["AFW_actorId",_x,true];AFW_objects set [_x,_u];AFW_groups set ["allies",group _u];
+            } else {deleteVehicle _u};
+            AFW_reliefObjects deleteAt _x;
+        };
+        _members deleteAt _x;
+    } forEach (_s get "allies");
+    if (_watch # 2==_ticket) then {
+        _watch set [2,""];
+        ["watch-return","Harbour Watch",_dest,"Our workshop shift ended. Check the turning for the truck."] call AFW_fnc_fieldIntel;
+    };
+    _s set ["allies",[]];
+};
+private _refuge=(AFW_state get "anchors") get "refuge";
+if (_s getOrDefault ["watchReturning",false]) then {
+    private _atRefuge=true;
+    {private _r=_members get _x;if (_r # 5) then {
+        [_x,_refuge,3] call _walk;
+        if ((_r # 2) distance2D _refuge>18) then {_atRefuge=false};
+    }} forEach (_s get "allies");
+    if (_atRefuge) then {call _releaseWatch;_s set ["watchReturning",false]};
+};
+if (_phase=="outbound") then {
+    {[_x,_dest,3] call _walk} forEach (_s get "allies");
+    if (isNull (AFW_shiftLocal getOrDefault ["truck",objNull]) && {_s get "mobile"} && {(_s get "seated") isNotEqualTo []}) then {
+        _pos=[_s,_pos,_dest,AFW_shiftLocal] call AFW_fnc_priorityRoad;
+        _s set ["position",+_pos];{(_members get _x) set [2,+_pos]} forEach (_s get "seated");
+    };
+    ["lr17-passage","transport vehicle",_pos,AFW_shiftLocal getOrDefault ["truck",objNull]] call AFW_fnc_cameraSample;
+    if (_pos distance2D _dest>=60 && {_pos distance2D _dest<=125}) then {_s set ["approach",+_pos]};
+    private _stranded=(_s get "seated") isEqualTo [] && {isNull (AFW_shiftLocal getOrDefault ["truck",objNull])};
+    if (_pos distance2D _dest<32 || {_stranded} || {!(_s get "mobile")} || {_s getOrDefault ["freightRouteFailed",false]} || {_north get "status"!="operating"} || {(_s get "enemy") findIf {(_members get _x) # 5}<0}) then {
+        _s set ["phase","contact"];_s set ["age",0];_s set ["seated",[]];
+    };
+};
+if (_phase=="contact") then {
+    private _liveEncounter=(values AFW_reliefObjects) findIf {alive _x && {_x distance2D _dest<150}}>=0;
+    private _allies=_s get "allies";
+    private _opposed=_pos distance2D _dest<45 && {_allies findIf {(_members get _x) # 5 && {(_members get _x) # 4<0.46}}>=0};
+    if (_opposed && {_age<([40,100] select _liveEncounter)}) exitWith {};
+    // A remote contested shift costs the escort one injury. Live combat supplies its own casualties.
+    if (_opposed && {!_liveEncounter} && {(_s get "enemy") findIf {private _r=_members get _x;!(_r # 5) || {_r # 4>=0.46}}<0}) then {
+        private _guard=_members get ((_s get "enemy") # 1);_guard set [4,(_guard # 4) max 0.5];
+        private _ally=_members get (_allies # 0);_ally set [4,(_ally # 4) max 0.48];
+    };
+    private _returning=[];
+    {
+        private _r=_members get _x;private _entry=_post getOrDefault [_x,["lost",0,""]];
+        if (!(_r # 5)) then {_entry set [0,"lost"];_entry set [2,""]} else {
+            if (_r # 4<0.46 && {(_r # 2) distance2D _dest<60} && {_north get "status"=="operating"}) then {_entry set [2,"NAS-WATCH"]} else {_returning pushBack _x};
+        };
+    } forEach (_s get "enemy");
+    _s set ["returning",_returning];_s set ["phase","return"];_s set ["age",0];_s set ["watchReturning",_allies isNotEqualTo []];
+};
+
+if (_phase=="return") then {
+    private _waiting=false;
+    {
+        private _r=_members get _x;private _entry=_post getOrDefault [_x,["lost",0,""]];
+        if (_entry # 2!=_ticket) then {continue};
+        if (_r # 5) then {[_x,_origin,5] call _walk};
+        if (!(_r # 5) || {(_r # 2) distance2D _origin<32}) then {
+            _entry set [0,if !(_r # 5) then {"lost"} else {["fit","recovering"] select (_r # 4>=0.46)}];
+            if (_entry # 0=="recovering") then {_entry set [1,2]};_entry set [2,""];
+            private _unit=AFW_reliefObjects getOrDefault [_x,objNull];if (!isNull _unit) then {deleteVehicle _unit;AFW_reliefObjects deleteAt _x};_members deleteAt _x;
+        } else {_waiting=true};
+    } forEach (_s get "returning");
+    if (!_waiting) then {
+        private _fit=(_s get "enemy") select {private _e=_post getOrDefault [_x,["lost",0,""]];_e # 0=="fit" && {_e # 2=="NAS-WATCH"} && {(_members get _x) # 5}};
+        private _can=count _fit>=2 && {_north get "status"=="operating"};
+        if (_can) then {{(_post get _x) set [2,"NAS-PATROL"]} forEach _fit};
+        _s set ["next",["patrol held for lack of crew","paired road patrol"] select _can];
+        _s set ["patrolStop",_s getOrDefault ["approach",+_dest]];_s set ["phase",["hold","patrol"] select _can];_s set ["age",0];
+        diag_log format ["[AFW] Relief settlement | fit at Nasua %1 | %2",_fit,_s get "next"];
+    };
+};
+if (_phase in ["patrol","hold"]) then {
+    private _complete=true;
+    {
+        private _entry=_post getOrDefault [_x,["lost",0,""]];private _r=_members getOrDefault [_x,[]];
+        if (!(_entry # 2 in ["NAS-WATCH","NAS-PATROL"]) || {_r isEqualTo []}) then {continue};
+        if (!(_r # 5)) then {_entry set [0,"lost"];_entry set [2,""];continue};
+        if (_phase=="patrol") then {[_x,_s get "patrolStop",3] call _walk;if (((_members get _x) # 2) distance2D (_s get "patrolStop")>20) then {_complete=false}};
+    } forEach (_s get "enemy");
+    private _inView=(values AFW_reliefObjects) findIf {private _u=_x;alive _u && {_visitors findIf {_x distance2D _u<170}>=0}}>=0;
+    if ((_complete || {_north get "status"!="operating"}) && {!_inView} && {!(_s getOrDefault ["watchReturning",false])}) then {
+        {private _e=_post getOrDefault [_x,["lost",0,""]];if (_e # 2 in ["NAS-WATCH","NAS-PATROL"]) then {_e set [2,"post"];if ((_members get _x) # 4>=0.46) then {_e set [0,"recovering"];_e set [1,2]}}} forEach (_s get "enemy");
+        {deleteVehicle _y} forEach AFW_reliefObjects;AFW_reliefObjects=createHashMap;
+        {if (!isNull _y) then {deleteGroup _y}} forEach AFW_reliefGroups;AFW_reliefGroups=createHashMap;
+        _s set ["phase","closed"];
+    };
+};

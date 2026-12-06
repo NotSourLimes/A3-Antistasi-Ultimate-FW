@@ -1,5 +1,6 @@
 private _campaign = AFW_state getOrDefault ["campaign",createHashMap];
 if (count _campaign == 0) exitWith {};
+if (!isNil "AFW_shiftLocal") then {call AFW_fnc_fieldSnapshot};
 call AFW_fnc_departureSnapshot;
 private _road=AFW_state getOrDefault ["roadDuty",createHashMap];
 if (count _road>0) then {[_road,false,AFW_roadObjects,AFW_roadGroups] call AFW_fnc_campaignActors};

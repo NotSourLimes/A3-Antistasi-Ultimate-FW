@@ -57,6 +57,7 @@ _duty = AFW_state get "duty";
 if (_momeaReady && {_duty in ["outbound", "delayed-outbound", "returning", "delayed-returning"]}) then {
     private _outbound = _duty in ["outbound", "delayed-outbound"];
     private _endpoint = _anchors get (["station", "enquiryRoad"] select _outbound);
+        if (_outbound && {(AFW_state get "dutyCase") find "LOAN-"==0}) then {_endpoint=AFW_state get "civilEndpoint"};
     if (_car distance2D _endpoint < 20) then {
         AFW_state set ["duty", ["station", "attending"] select _outbound];
         AFW_state set ["dutyMotion", [[], 0]];
@@ -91,6 +92,7 @@ if (_momeaReady && {AFW_state get "momea" == "enquiry"} && {AFW_state get "duty"
 [_players] call AFW_fnc_priorityTick;
 [_players] call AFW_fnc_overdueWorld;
 [_players] call AFW_fnc_serviceTick;
+[_players] call AFW_fnc_freeWorld;
 [_players] call AFW_fnc_streetTick;
 [_players] call AFW_fnc_nasuaTick;
 call AFW_fnc_transportTick;

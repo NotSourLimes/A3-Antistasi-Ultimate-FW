@@ -56,6 +56,10 @@ if (_campaign isNotEqualTo []) then {
     _body = "<t color='#9db8ac'>DISTRICT OPERATIONS</t><br/>" + (_campaign joinString "<br/>") + "<br/><br/>" + _body;
 };
 private _board = AFW_board # 1;
+{
+    _x params ["_source","_when","_grid","_summary"];
+    _body=format ["<t color='#9db8ac'>%1 · grid %2</t><br/>%3/%4 %5 · %6<br/><br/>%7",_source,_grid,_when # 2,_when # 1,[_when # 3+(_when # 4)/60,"HH:MM"] call BIS_fnc_timeToString,_summary,_body];
+} forEach (_board getOrDefault ["fieldReports",[]]);
 private _route=_board get "fieldRoute";
 private _after = _board getOrDefault ["depotAfter",[]];
 if (_after isNotEqualTo [] && {(_board getOrDefault ["postDestination",[]]) isNotEqualTo []}) then {

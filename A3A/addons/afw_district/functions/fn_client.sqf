@@ -208,6 +208,11 @@ if (!hasInterface) exitWith {};
             if ((_view get "recovery") isNotEqualTo []) then {
                 ["supply", _view get "recovery", "Coalition supply cache | Recover for 30 credits", "mil_dot", 0] call _makeMarker;
             };
+            {
+                if (count _x==5 && {_x # 0=="PMC map note"}) then {
+                    ["hypothesis"+str _forEachIndex,_x # 4,"PMC hypothesis · possible destination","mil_unknown",0] call _makeMarker;
+                };
+            } forEach (_view getOrDefault ["fieldReports",[]]);
             private _fieldRoute = _view get "fieldRoute";
             if (!isNull mapX) then { ["fieldHQ", getPosATL mapX, "Field HQ", "mil_flag", 0] call _makeMarker };
             if ((_fieldRoute # 0) isNotEqualTo []) then {
