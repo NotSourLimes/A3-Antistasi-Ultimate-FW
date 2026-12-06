@@ -1,0 +1,40 @@
+version=12;
+class Mission
+{
+    addOns[]={"A3_Characters_F"};
+    addOnsAuto[]={"A3_Characters_F"};
+    randomSeed=321;
+    class Intel
+    {
+        briefingName="AFW - PMC Fitting Room";
+        year=2035;
+        month=1;
+        day=1;
+        hour=12;
+        minute=0;
+    };
+    class Groups
+    {
+        items=1;
+        class Item0
+        {
+            side="GUER";
+            class Vehicles
+            {
+                items=1;
+                class Item0
+                {
+                    position[]={9925,0,6755};
+                    azimut=0;
+                    id=0;
+                    side="GUER";
+                    vehicle="I_G_Soldier_TL_F";
+                    player="PLAYER COMMANDER";
+                    leader=1;
+                    description="PMC Commander";
+                    skill=0.6;
+                };
+            };
+        };
+    };
+};

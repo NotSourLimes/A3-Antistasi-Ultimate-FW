@@ -24,6 +24,8 @@ class CfgFunctions {
             class fieldIssue {};
             class restoreIssue {};
             class holster {};
+            class hostFitting {};
+            class fittingDraft {};
             class rhsReady {};
             class openLedger {};
             class postCredits {};
@@ -117,5 +119,13 @@ class CfgFunctions {
 
 #include "FieldInbox.hpp"
 #include "Operations.hpp"
+class CfgMissions {
+    class MPMissions {
+        class AFW_Fitting {
+            briefingName = "AFW - PMC Fitting Room";
+            directory = "x\a3a\addons\afw_district\AFW_Fitting.Tanoa";
+        };
+    };
+};
 
 class CfgDebriefing { class AFW_PresetMismatch { title = "AFW equipment preset mismatch"; description = "Load the same optional equipment packs as the host, or have everyone launch the baseline preset."; }; };

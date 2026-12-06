@@ -1,0 +1,8 @@
+onLoadName = "AFW - PMC Fitting Room";
+onLoadMission = "Use Build PMC loadout on the HQ supply crate. Save your choice at the crate after leaving the arsenal.";
+author = "Antistasi Future Warfare";
+disabledAI = 1;
+briefing = 0;
+saving = 0;
+respawn = 0;
+class Header { gameType = "Coop"; minPlayers = 1; maxPlayers = 1; };
