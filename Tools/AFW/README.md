@@ -1,0 +1,17 @@
+# Play the AFW Tanoa pilot
+
+From the fork root, build the game source with HEMTT 1.23.1. Arma 3 with Apex and CBA_A3 must be installed through Steam.
+
+~~~powershell
+$fork = (Resolve-Path .).Path
+Push-Location A3A
+hemtt build
+Pop-Location
+New-Item -ItemType Directory -Force Tools/AFW/.afw-local | Out-Null
+@{RepositoryPath=$fork} | ConvertTo-Json | Set-Content Tools/AFW/.afw-local/upstream.json
+& ./Tools/AFW/scripts/Start-SoloPilot.ps1 -DeployOnly
+~~~
+
+Double-click **Start-SoloPilot.cmd** in this folder. Choose LAN, Tanoa, **Antistasi Ultimate - Tanoa**, then **Default Commander**. In a fresh game enable **Future Warfare district pilot** under Basic Parameters. **Future Warfare solo test** adds optional travel from HQ. **Field contracts** is on the HQ map board. The default launcher also detects installed equipment providers. The baseline shortcut uses CBA_A3 and the packed fork. Steam supplies third-party assets separately.
+
+The private companion installation uses these same launcher names and its own local configuration. Existing players should continue using that installation. Each launcher's deployment pointer, profiles, saves, fitting-room draft and logs live under its own ignored .afw-local directory. Restore them from your private backup when recovering a workstation. Source control contains the code and build configuration. It cannot restore a played campaign or a fitted character.
