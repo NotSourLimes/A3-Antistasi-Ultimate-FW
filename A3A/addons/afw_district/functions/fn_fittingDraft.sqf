@@ -63,7 +63,14 @@ switch (_command) do {
         private _saved = [1,_name,_kit];
         profileNamespace setVariable [_key,_saved];
         saveProfileNamespace;
-        diag_log text ("[AFW PMC DRAFT] " + str _saved);
+        // RPT lines are bounded. Only publish the receipt after every data chunk.
+        private _data = str _saved;
+        private _chunks = ceil (count _data / 480);
+        diag_log text "[AFW PMC BEGIN]";
+        for "_i" from 0 to (_chunks - 1) do {
+            diag_log text ("[AFW PMC DATA] " + (_data select [_i * 480,480]));
+        };
+        diag_log text format ["[AFW PMC SAVED] %1",_chunks];
         private _label = {params ["_item","_empty"];if (_item == "") exitWith {_empty};getText (configFile >> "CfgWeapons" >> _item >> "displayName")};
         hint format ["Saved %1\n%2 · %3\n%4",_name,[primaryWeapon player,"No rifle"] call _label,
             [(primaryWeaponItems player) param [2,""],"No optic"] call _label,[headgear player,"No helmet"] call _label];
