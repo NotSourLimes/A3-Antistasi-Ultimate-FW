@@ -31,3 +31,11 @@ The companion handbook is distributed separately as **AFW-Developer-Handbook.zip
 ### The road to Nasua
 
 With the district pilot enabled, open **Field contracts** at HQ while the northern post is operating and the Nasua spares run is still available. Sela offers **Open the road to Nasua** and **Observe the Nasua turning**. An observation goes to Sela through **Local actions** while the observer has a clear view of the patrol. Sela keeps the spares booked. Once the patrol gives up the turning, Sela and Koa can deliver the spares in **LR CL01** when free. The dispatch entry in the field tablet and the supplier ledger show the current state. A completed shipment or previous northern handover remains valid in an older save.
+
+### Without orders
+
+You can leave HQ without opening Field contracts. When the northern post needs relief at the Nasua workshop turning, a district truck can travel from La Rochelle. Harbour Watch can choose the workshop opening even while you are on a different job. Go to **Local actions** for a first-hand sighting. In the same menu, **Mark a possible destination** lets you put a team hypothesis on the map.
+
+At HQ, **Supplier & gear → Sign out field camera** issues the team’s one camera. Face the road, dismount and choose **Local actions → Set up field camera**. In daylight a visible passing vehicle can produce a time, grid, category and heading on the field tablet. **Recover field camera** picks it up.
+
+At Toma’s shop in Momea and Ema’s desk at Nasua workshop, ask for the quad keys before borrowing. An owner who saw an unpermitted driver can call La Rochelle. Return the quad to its stand and speak to the duty officer to settle the complaint.
