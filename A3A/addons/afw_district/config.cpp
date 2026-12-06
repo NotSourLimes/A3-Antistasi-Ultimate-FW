@@ -24,7 +24,6 @@ class CfgFunctions {
             class fieldIssue {};
             class restoreIssue {};
             class holster {};
-            class hostFitting {};
             class fittingDraft {};
             class rhsReady {};
             class openLedger {};
