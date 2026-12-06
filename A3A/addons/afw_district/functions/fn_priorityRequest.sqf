@@ -1,5 +1,5 @@
 // applyRequest authenticates the visitor. The tick can make only the timed default decision.
-params ["_action",["_actor",objNull],["_solo",false]];
+params ["_action",["_actor",objNull],["_solo",false],["_receiver",objNull]];
 if (!isServer || {isRemoteExecuted} || {count AFW_prioritySites != 4}) exitWith {""};
 private _p=AFW_state get "priorities";
 if (count _p == 0) exitWith {"The motor pool has not opened its dispatch book yet."};
@@ -76,12 +76,19 @@ if (_action=="collect" && {_leg=="collect"}) exitWith {
     diag_log format ["[AFW] District load collected | %1 | ATL %2",_field,_p get "packagePos"];
     "Load collected. Take it to the marked receiving bay."
 };
+private _atWorkshop=_action=="workshopDeliver";
+if (_atWorkshop) then {
+    private _miri=AFW_overdueObjects getOrDefault ["mechanic",objNull];
+    private _desk=((AFW_state get "anchors") get "yard") getPos [15,100];
+    if (_field=="yard" && {alive _miri} && {_receiver==_miri} && {_miri distance2D _desk<=25} &&
+        {_actor distance _miri<=8} && {(call AFW_fnc_workshopDesk) # 0}) then {_action="deliver";_drop=getPosATL _miri};
+};
 if (_action=="deliver" && {_leg=="carry"} && {_uid==_p get "holder"}) exitWith {
     if (_actor distance2D _drop>8) exitWith {"Take the load to the marked receiving bay and dismount."};
     _p set [_field,"received"]; _p set ["field",""]; _p set ["leg","done"];
     _p deleteAt "holder"; _p deleteAt "packagePos";
     _p set ["fieldNote",format ["%1 · PMC, %2: %3 handed over at the marked bay.",[daytime,"HH:MM"] call BIS_fnc_timeToString,
-        ["Nasua refuge","Ouméré roadside clinic"] select (_field=="clinic"),["Workshop spares","Reserve fuel"] select (_field=="clinic")]];
+        if (_atWorkshop) then {"Miri Varo, Nasua workshop"} else {["Nasua refuge","Ouméré roadside clinic"] select (_field=="clinic")},["Workshop spares","Reserve fuel"] select (_field=="clinic")]];
     diag_log format ["[AFW] District handover | %1 received | ATL %2",_field,getPosATL _actor];
     _p get "fieldNote"
 };

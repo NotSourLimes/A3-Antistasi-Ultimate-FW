@@ -27,6 +27,7 @@ class CfgFunctions {
             class overdueWorld {};
             class overdueRequest {};
             class overdueView {};
+            class workshopDesk {};
             class overdueSnapshot {};
             class freightAction {};
             class contractRows {};

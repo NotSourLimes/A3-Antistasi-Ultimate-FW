@@ -27,7 +27,7 @@ private _body = switch (_status) do {
 };
 private _collection=(AFW_board # 1) getOrDefault ["overdue",[]];
 if (_collection isNotEqualTo [] && {(_collection # 2) isNotEqualTo []}) then {
-    _body="<t color='#9db8ac'>NASUA COLLECTION BOOK · NAS 14</t><br/>"+((_collection # 2) joinString "<br/>")+"<br/><br/>"+_body;
+    _body="<t color='#9db8ac'>NASUA COLLECTION BOOK · NAS 14</t><br/>"+((_collection # 2) joinString "<br/>")+"<br/>"+((_collection # 7) # 1)+"<br/><br/>"+_body;
 };
 if (_district isNotEqualTo []) then {
     _district params ["_site", "_position", "_date", "_notice"];

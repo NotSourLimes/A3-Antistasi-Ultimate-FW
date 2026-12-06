@@ -23,4 +23,4 @@ private _route = switch (_stage) do {
 if (_stage in ["clerk","walk","drive","recovery"] && {AFW_state get "yardOwner"=="occupation"} && {
     (["occupation"] call AFW_fnc_groupUnits) findIf {alive _x && {_x distance2D _desk<150}}>=0
 }) then {_route set [3,(_route # 3)+" The yard is still held by the occupation."]; _route set [4,true]};
-[_stage,_route,+(_case get "reports"),_case get "receipt",_desk,_case get "station",_case get "receipt"=="both" && {!(_case getOrDefault ["issued",false])}]
+[_stage,_route,+(_case get "reports"),_case get "receipt",_desk,_case get "station",_case get "receipt"=="both" && {!(_case getOrDefault ["issued",false])},call AFW_fnc_workshopDesk]
