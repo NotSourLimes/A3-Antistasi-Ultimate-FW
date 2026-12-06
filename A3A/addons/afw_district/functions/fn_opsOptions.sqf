@@ -10,6 +10,29 @@ private _add = {
     params ["_name","_code","_channel",["_why",""]];
     _rows pushBack [_name,_why,_code,_channel];
 };
+private _freight=_board getOrDefault ["priorities",[]];
+if (_freight isNotEqualTo []) then {
+    _freight params ["_choice","_field","_leg","_route","","_yard","_clinic","_motor","_destination","_bay"];
+    if (_atHQ && {_mode=="operations"} && {_choice==""}) then {
+        ["Cover Nasua · send Lantern to the clinic","yard","priorities","Take the yard defence if contested. Sela and Koa take the fuel van east. Offroad bookings wait for the workshop."] call _add;
+        ["Carry clinic fuel · send Lantern to Nasua","clinic","priorities","Carry the reserve can from the depot bay to the roadside clinic. Lantern takes the workshop spares."] call _add;
+        ["Leave both calls to Sela","pass","priorities","One van can make one delivery. Sela gives a running clinic pump priority, otherwise she sends the workshop spares."] call _add;
+    };
+    if (_atHQ && {_solo} && {_mode=="solo"} && {_choice==""}) then {
+        ["Stage district priorities","stage","priorities","Restart the dispatch decision window. Choose either call under Field contracts."] call _add;
+    };
+    if (_atHQ && {_mode=="operations"} && {_choice!=""} && {_field==""}) then {
+        if (_yard=="waiting" && {_destination!="yard" || {!(_motor in ["queued","travelling"])}}) then {["Collect the reserve workshop spares","reliefYard","priorities"] call _add};
+        if (_clinic=="waiting" && {_destination!="clinic" || {!(_motor in ["queued","travelling"])}}) then {["Collect the reserve clinic fuel","reliefClinic","priorities"] call _add};
+    };
+    if (_mode=="field" && {_route isNotEqualTo []} && {player distance2D (_route # 0)<9}) then {
+        if (_leg=="collect") then {[["Collect workshop spares","Collect clinic fuel"] select (_field=="clinic"),"collect","priorities"] call _add};
+        if (_leg=="carry") then {[["Hand over workshop spares","Hand over clinic fuel"] select (_field=="clinic"),"deliver","priorities"] call _add};
+    };
+    if (_mode=="field" && {_choice!=""} && {(nearestObjects [player,["Man"],9]) findIf {_x getVariable ["AFW_actorId",""]==(_board get "bookingContact")}>=0}) then {["Ask Toma about workshop bookings","bookings","street"] call _add};
+    if (_mode=="field" && {_choice!=""} && {player distance2D _bay<=12}) then {["Check clinic receiving book","observe","priorities"] call _add};
+    if (_mode=="field" && {_clinic=="received"} && {vehicle player distance2D _bay<=16}) then {["Refuel at the clinic bay","refill","priorities","Drive a vehicle into the bay. One reserve load is available."] call _add};
+};
 private _busy = _active != "" || {_board get "campaignBusy"};
 if (_mode == "operations" && {_atHQ}) then {
     if (!_busy && {_board get "momea" == "offered"}) then {

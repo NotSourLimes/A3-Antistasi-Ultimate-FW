@@ -120,6 +120,16 @@ if (_depotReceipt isNotEqualTo []) then {
 if (AFW_state get "active" == "nasua" && {AFW_state get "nasua" == "contact"}) then {
     _cue = ["Nasua workshop",[_view] call AFW_fnc_repairText,_view get "repairTime",75,[],"Repair crew",_view get "yard",false];
 };
+private _freight=call AFW_fnc_priorityView;
+_view set ["priorities",_freight];
+_view set ["bookingContact",(AFW_profile get "streetIds") # 1];
+if (_freight isNotEqualTo [] && {_freight # 0!=""}) then {
+    if (_transportStatus=="available" && {_freight # 5!="received"}) then {_view set ["transportStatus","waiting for Nasua spares"]};
+    private _route=_freight # 3;
+    if (_route isNotEqualTo [] && {_route isEqualTo (_view get "fieldRoute")}) then {
+        _cue=[_route # 2,_route # 3,-1,0,[],"District dispatch",_route # 0,false];
+    };
+};
 _view set ["workCue",_cue];
 if (_view isEqualTo (missionNamespace getVariable ["AFW_lastView", createHashMap])) exitWith {};
 AFW_lastView = _view;

@@ -16,6 +16,10 @@ if (_command == "serviceRoad") then {
     };
     _target=((AFW_state get "anchors") get "enquiryRoad") getPos [65,160];
 };
+private _priority=AFW_state getOrDefault ["priorities",createHashMap];
+if (_priority getOrDefault ["leg",""]=="carry" && {getPlayerUID _actor==_priority getOrDefault ["holder","-"]}) then {
+    _reason="Carry the reserve load to the receiving bay before using solo travel.";
+};
 if (_reason == "" && {_target isEqualTo []}) then { _reason = localize "STR_AFW_R06_TRAVEL_NO_TARGET" };
 private _drop = [];
 if (_reason == "") then {

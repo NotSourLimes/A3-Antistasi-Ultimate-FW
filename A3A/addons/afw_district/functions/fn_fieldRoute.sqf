@@ -87,6 +87,8 @@ if (count _op > 0) exitWith {
     [_place,_op get "rally",_label,_cue,_stage in ["field","evacuating"] &&
         {_op get "mode" == "armed"} && {!(_op getOrDefault ["safe",false])}]
 };
+private _priority=call AFW_fnc_priorityView;
+if (_priority isNotEqualTo [] && {(_priority # 3) isNotEqualTo []}) exitWith {_priority # 3};
 private _assembly = _campaign getOrDefault ["assembly",createHashMap];
 if (_assembly getOrDefault ["status",""] in ["called","postponed","mandate"]) then {
     private _hall = call AFW_fnc_assemblySite;

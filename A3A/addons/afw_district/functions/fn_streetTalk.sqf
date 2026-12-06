@@ -2,6 +2,7 @@
 params ["_operation", "_visitor"];
 if (!isServer || {isRemoteExecuted}) exitWith { "" };
 private _index = ["mika", "clinic", "shop"] find _operation;
+if (_operation=="bookings") then {_index=2};
 if (_index < 0) exitWith { "" };
 private _id = ((AFW_profile get "streetRoles") # _index) # 0;
 private _contact = AFW_objects getOrDefault [_id, objNull];
@@ -12,6 +13,19 @@ if (!alive _contact || {_visitor distance _contact > 9} || {!isNull objectParent
 (AFw_state get "streetCase") params ["_status", "_ticks", "_area", "_savedTime"];
 private _momea = (AFW_state get "momeaReceipt") param [1, ""];
 private _known = _momea == "cleared";
+private _p=AFW_state get "priorities";
+if (_operation=="bookings" && {_p getOrDefault ["choice",""]!=""}) exitWith {
+    private _line=if (_momea in ["danger","interrupted"] || {(AFW_state get "serviceRun") getOrDefault ["shopWithdrawn",false]}) then {
+        if (AFW_state get "duty"!="station" || {count (["police"] call AFW_fnc_groupUnits)!=2} || {!canMove (AFW_objects getOrDefault [AFW_profile get "carId",objNull])}) then {"I asked for advice. The station says its pair is committed. Ask the receiving bay."}
+        else {"I will not vouch for that van. Check the receiving bay yourself."}
+    } else {
+        if (_p get "yard"=="received") then {"I can book a workshop offroad again. The depot released the order."}
+        else {"I tried to book an offroad. The workshop will not take the order until its spares arrive."}
+    };
+    _line=format ["%1 · Toma Ratu, Momea counter: %2",[daytime,"HH:MM"] call BIS_fnc_timeToString,_line];
+    _p set ["residentNote",_line];
+    _line
+};
 switch (_operation) do {
     case "mika": {
         if (_known) exitWith {"Mika Nali: I remember your work order. The duty crew cleared it and we kept the workshop open."};

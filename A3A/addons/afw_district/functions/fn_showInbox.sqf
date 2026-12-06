@@ -65,6 +65,10 @@ if (_cue isNotEqualTo [] && {!(_cue # 7)}) then {
     private _work = if (_cue # 2 < 0) then {""} else {format [" · %1/%2",_cue # 2,_cue # 3]};
     _body = format ["<t color='#b5e1ce'>%1 · Last update %3</t><br/>%4%5<br/><br/>%6",_cue # 0,_cue # 5,_stamp,_cue # 1,_work,_body];
 };
+private _freight=_board getOrDefault ["priorities",[]];
+if (_freight isNotEqualTo [] && {_freight # 0!=""}) then {
+    _body="<t color='#b5e1ce'>District dispatch · Nasua and Ouméré</t><br/>"+((_freight # 4) joinString "<br/>")+"<br/><br/>"+_body;
+};
 private _mark = (findDisplay 77210) displayCtrl 77411;
 if ((_board getOrDefault ["postDestination",[]]) isNotEqualTo []) then {_mark ctrlSetText "Mark post"};
 _mark ctrlEnable ((_route # 0) isNotEqualTo [] || {_after isNotEqualTo []});
