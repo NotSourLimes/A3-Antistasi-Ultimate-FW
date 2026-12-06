@@ -25,3 +25,5 @@ From the game fork, run the following before building. Supply the companion dire
 ~~~
 
 Review and commit the change to `A3A/addons/afw_district/pmcFieldDraft.sqf`, then build and deploy. This file contains the ten loadout slots only. A fresh PMC receives that issue. At HQ, **Reissue PMC Field Draft** applies it to an existing operator and keeps their equipped backpack and its cargo. Loading a saved operator retains their saved inventory. Missing equipment uses the fitting-room resolver; a checkout with an empty template uses its existing sponsor kit.
+
+The companion handbook is distributed separately as **AFW-Developer-Handbook.zip**. In a companion installation its entry point is **docs/handbook/README.md**. The build and launcher instructions on this page work directly from the fork.
