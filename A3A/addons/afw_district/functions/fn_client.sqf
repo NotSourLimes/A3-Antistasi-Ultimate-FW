@@ -13,6 +13,20 @@ if (!hasInterface) exitWith {};
     if (!AFW_DistrictPilot) exitWith {};
     waitUntil { sleep 0.25; !isNil "AFW_board" && {!isNil "mapX"} };
 
+    waitUntil {sleep 0.1; !isNil "AFW_fieldIssue"};
+    private _kit = AFW_fieldIssue # 0;
+    private _required = [["CfgVehicles",AFW_fieldIssue # 3],["CfgWeapons",AFW_fieldIssue # 2],["CfgVehicles",_kit # 6],["CfgMagazines",_kit # 1],["CfgMagazines",AFW_fieldIssue # 1 # 1],["CfgWeapons",AFW_fieldIssue # 1 # 0],["CfgGlasses",AFW_fieldIssue # 4]];
+    {_required pushBack ["CfgWeapons",_kit # _x]} forEach [0,2,3,4,5];
+    private _missing = _required select {_x # 1 != "" && {!isClass (configFile >> (_x # 0) >> (_x # 1))}};
+    if (_missing isNotEqualTo []) exitWith {
+        diag_log format ["[AFW R10] Client missing server field issue %1",_missing];
+        endLoadingScreen;
+        ["AFW_PresetMismatch",false] call BIS_fnc_endMission;
+    };
+    [] spawn {while {missionNamespace getVariable ["AFW_DistrictPilot",false]} do {
+        [(allPlayers select {_x distance player < 110 && {side group _x == teamPlayer}})] call AFW_fnc_holster;
+        uiSleep 0.18;
+    }; [[]] call AFW_fnc_holster};
     systemChat localize "STR_AFW_R09_TITLE";
     systemChat localize "STR_AFW_R09_WELCOME";
     uiNamespace setVariable ["AFW_deskRead", 0];

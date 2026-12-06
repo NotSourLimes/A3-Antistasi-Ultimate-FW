@@ -50,7 +50,15 @@ if (_mode == "supplier") then {
         if (_board get "transportStatus" == "pending" && {!(_board get "supplierRecovering")}) then {
             ["Cancel pending offroad purchase","cancelTransport","hq","Cancels the outstanding delivery and refunds its cost."] call _add;
         };
-        ["Reissue sponsor kit","reissue","hq","Free. Replaces your equipped loadout."] call _add;
+        private _issue = missionNamespace getVariable ["AFW_fieldIssue",[]];
+        if (_issue isNotEqualTo []) then {
+            private _kit = _issue # 0;
+            private _names = [_kit # 0,_issue # 1 # 0,_kit # 3,_kit # 4,_kit # 5] apply {getText (configFile >> "CfgWeapons" >> _x >> "displayName")};
+            _names pushBack getText (configFile >> "CfgVehicles" >> (_kit # 6) >> "displayName");
+            ["Reissue sponsor kit","reissue","hq","Free. " + (_names joinString ", ") + ". Retains your equipped pack and cargo."] call _add;
+            ["Fit or remove field face covering","field facewear","hq","Appearance only. Store other glasses first."] call _add;
+            if (_kit # 6 == "WR_Belt_Bison_v1") then {["Change belt / assault pack","field pack","hq","Both use the backpack slot. Cargo must fit the new container."] call _add};
+        };
     };
 };
 if (_mode == "solo" && {_solo}) then {

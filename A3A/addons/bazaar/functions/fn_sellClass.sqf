@@ -31,7 +31,9 @@ if (missionNamespace getVariable ["AFW_DistrictPilot", false] && {!isNil "AFW_fn
         AFW_sponsorClasses = ((([worldName] call AFW_fnc_terrainProfile) getOrDefault ["kit", []]) +
             (([worldName] call AFW_fnc_terrainProfile) getOrDefault ["equipmentPacks",createHashMap] getOrDefault ["rhsusaf",createHashMap] getOrDefault ["riflePackage",[]]) + ["ItemMap","ItemCompass","ItemWatch","ItemGPS","NVGoggles","arifle_Mk20_F","30Rnd_556x45_Stanag","optic_Aco"]) apply {toLower _x};
     };
-    _sponsorKit = AFW_sponsorClasses;
+    private _issue = missionNamespace getVariable ["AFW_fieldIssue",[]];
+    _sponsorKit = +AFW_sponsorClasses;
+    if (_issue isNotEqualTo []) then {_sponsorKit append (((_issue # 0) + (_issue # 1) + [_issue # 4]) apply {toLower _x})};
 };
 if (toLower _c in _sponsorKit) exitWith { "" };
 

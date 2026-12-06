@@ -137,6 +137,9 @@ _record getOrDefault ["supplierBay", (((_record get "roster") getOrDefault [_tra
 private _set = ["vanilla","rhsusaf"] select (_new && {missionNamespace getVariable ["AFW_EquipmentSet",0] isEqualTo 2});
 _record getOrDefault ["equipmentSet",[_set,1],true];
 missionNamespace setVariable ["AFW_equipmentId",(_record get "equipmentSet") # 0,true];
+AFW_fieldIssue = call AFW_fnc_fieldIssue; publicVariable "AFW_fieldIssue";
+(AFW_specs get (AFW_profile get "carId")) set [1,AFW_fieldIssue # 3];
+diag_log format ["[AFW R10] Field issue %1",AFW_fieldIssue];
 _record getOrDefault ["resistanceFund",0,true];
 _record getOrDefault ["resistanceLedger",createHashMap,true];
 _record getOrDefault ["serviceRun",createHashMap,true];
@@ -191,7 +194,7 @@ AFW_stockExcluded = (markersX + milAdministrationsX) select {
 
 AFW_stockExcluded append (AFW_campaignWorld apply {_x # 3});
 
-diag_log format ["[AFW] Build AFW-R09 | campaign %1 | setup %2 | world %3 | hosted %4", A3A_saveTarget # 1, A3A_saveData get "startType", worldName, !isDedicated];
+diag_log format ["[AFW] Build AFW-R10 | campaign %1 | setup %2 | world %3 | hosted %4", A3A_saveTarget # 1, A3A_saveData get "startType", worldName, !isDedicated];
 diag_log format ["[AFW] %1 district. Anchors %2. Case %3 / %4. Yard %5 / %6 / %7. Active %8.",
     ["Restored", "Opened"] select _new, AFW_state get "anchors", AFW_state get "caseId", AFW_state get "dutyId",
     AFW_state get "yardId", AFW_state get "occupationId", AFW_state get "alliedId", AFW_state get "active"];

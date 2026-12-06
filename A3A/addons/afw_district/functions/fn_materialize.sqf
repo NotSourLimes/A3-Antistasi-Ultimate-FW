@@ -119,7 +119,10 @@ private _restoredOfficers = [];
             _actor setFuel _fuel;
         } else {
             _actor setName _name;
-            if (_loadout isNotEqualTo []) then { _actor setUnitLoadout _loadout };
+            if (_loadout isNotEqualTo []) then { _actor setUnitLoadout ([_loadout,AFW_fieldIssue] call AFW_fnc_restoreIssue) };
+            if (_role == "police" && {uniform _actor != AFW_fieldIssue # 2}) then {
+                private _dress = getUnitLoadout _actor; (_dress # 3) set [0,AFW_fieldIssue # 2]; _actor setUnitLoadout _dress;
+            };
             if (_role == "street") then {
                 _actor enableDynamicSimulation true;
                 _actor allowFleeing 0;

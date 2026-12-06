@@ -21,6 +21,9 @@ class CfgFunctions {
             class terrainProfile {};
             class fieldContractActor {};
             class issueKit {};
+            class fieldIssue {};
+            class restoreIssue {};
+            class holster {};
             class rhsReady {};
             class openLedger {};
             class postCredits {};
@@ -113,3 +116,5 @@ class CfgFunctions {
 
 #include "FieldInbox.hpp"
 #include "Operations.hpp"
+
+class CfgDebriefing { class AFW_PresetMismatch { title = "AFW equipment preset mismatch"; description = "Load the same optional equipment packs as the host, or have everyone launch the baseline preset."; }; };

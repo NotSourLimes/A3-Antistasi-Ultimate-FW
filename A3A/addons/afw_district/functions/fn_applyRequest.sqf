@@ -82,11 +82,12 @@ if (_id == "hq") exitWith {
             systemChat "Coalition district desk. Approach the liaison and use Speak to district liaison.";
         };
     };
-    if (_operation == "reissue") exitWith {
+    if (_operation in ["reissue","field facewear","field pack"]) exitWith {
+        private _reason = if (_operation == "reissue") then {"HQ reissue"} else {_operation};
         if (_listenHost) then {
-            [_actor, "HQ reissue"] call AFW_fnc_issueKit;
+            [_actor, _reason] call AFW_fnc_issueKit;
         } else {
-            [_actor, "HQ reissue"] remoteExecCall ["AFW_fnc_issueKit", _actor];
+            [_actor, _reason] remoteExecCall ["AFW_fnc_issueKit", _actor];
         };
     };
     private _reply = [_operation] call AFW_fnc_supply;
