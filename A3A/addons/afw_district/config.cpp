@@ -76,6 +76,7 @@ class CfgFunctions {
             class depotWorld {};
             class depotTick {};
             class serviceTick {};
+            class roadRecovery {};
             class servicePolice {};
             class liaisonDuty {};
             class serviceCheckpoint {};

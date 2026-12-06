@@ -109,4 +109,8 @@ if (_assembly getOrDefault ["status",""] == "idle") then {
         };
     };
 };
+if (count _op == 0 && {AFW_state get "active" == ""} && {_assembly getOrDefault ["status",""] == "idle"} && {((_campaign get "closed") getOrDefault ["east-depot",[]]) param [3,""] == "operating"}) then {
+    private _east = AFW_campaignWorld # 2;
+    _route = [_east # 4,_east # 4,"Ouméré district post","Pump running. Check the council notice at the post. " + (((_campaign get "districts") get "east") get "reason"),false];
+};
 _route

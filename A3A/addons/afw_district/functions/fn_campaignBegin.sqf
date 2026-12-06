@@ -6,7 +6,7 @@ private _place = (_profile # 2) select ((_profile # 2) findIf {_x # 0 == _town})
 private _id = _district + "-" + _kind;
 if (_kind == "civic") then { _id = _id + "-" + _town + (["","-renewed","-agreement"] select (parseNumber _variant + 2 * parseNumber _agreement)) };
 private _op = createHashMapFromArray [
-    ["id",_id],["district",_district],["town",_town],["kind",_kind],["stage","briefed"],
+    ["id",_id],["district",_district],["town",_town],["kind",_kind],["stage","briefed"],["fieldAt",+date],
     ["ticks",0],["absence",0],["actors",createHashMap],["enemy",[]],["team",""],["mode",""],
     ["position",+(_sites get "meeting")],["rally",+(_sites get "rally")],["renewal",_variant],
     ["agreement",_agreement],["accounts",[]],["lead",false],["teamReady",false],["vehicleProof",false],["releasePapers",false]

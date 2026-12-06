@@ -44,6 +44,7 @@ if (_kind == "depot") then {
     [_id + "-driver","C_Man_casual_1_F_tanoan","civil",_bay,8,210] call _spawnNear;
     [_id + "-medic","C_Man_casual_2_F_tanoan","civil",_bay,10,235] call _spawnNear;
 } };
+_op set ["fieldAt",+date];
 _op set ["mode",_mode];
 _op set ["stage",["field","escort"] select (_kind == "depot")];
 _op set ["ticks",0];

@@ -26,6 +26,10 @@ private _desk = {
         private _group = createGroup [civilian,true];
         private _clerk = _group createUnit ["C_Man_casual_4_F_tanoan",_point,[],0,"CAN_COLLIDE"];
         _clerk setName _label;
+        if (_key find "post-" == 0) then {
+            removeAllWeapons _clerk; _clerk forceAddUniform "U_C_Journalist"; _clerk addHeadgear "H_Cap_tan";
+            _clerk setVariable ["AFW_postClerk",_label,true];
+        };
         doStop _clerk;
         _clerk enableDynamicSimulation true;
         _props pushBack _clerk;

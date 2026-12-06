@@ -34,7 +34,7 @@ if (count _service > 0) then {
     _lines pushBack format ["%1 | %2. %3",_name,_d get "status",_d get "reason"];
     if ("shelterNotice" in _d) then {_lines pushBack (_d get "shelterNotice")};
     if ("islandTerms" in _d) then { _lines pushBack (_d get "islandTerms") };
-    _map pushBack ["post-" + _district,_postPos,_name + " | " + (_d get "status")];
+    _map pushBack ["post-" + _district,_postPos,_name + " | " + (if (_d get "status" == "civilian handover") then {"council desk · no military patrol"} else {_d get "status"})];
     {
         _x params ["_town","_label","","","_pos"];
         private _t = (_d get "towns") get _town;

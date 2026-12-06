@@ -13,6 +13,14 @@ private _armed = _op get "mode" == "armed";
 private _enemyNear = _enemy findIf {_x distance2D _depot < 39} >= 0;
 private _partyNear = _players findIf {_x distance2D _depot < 32} >= 0;
 private _ticks = _op get "ticks";
+// Bounded, server-side observations on the reported stretch. Traffic does not own the pump.
+if (_ticks in [1,15,30] && {_players findIf {_x distance2D _depot < 200} >= 0}) then {
+    private _nearCars = nearestObjects [_depot,["Car"],120];
+    private _sample = (_nearCars select [0,5]) apply {
+        [typeOf _x,_x getVariable ["AFW_actorId","unregistered"],round speed _x,round getDir _x,local driver _x,getPosATL _x]
+    };
+    [_district,_id,"depot approach",_stage,_sample] call AFW_fnc_campaignLog;
+};
 private _detachment = AFW_campaignAi getOrDefault ["enemy",grpNull];
 private _retreat = _armed && {count _enemy <= 1 || {_stage == "field" && {_ticks >= 84} && {_partyNear}}};
 private _order = ["push","break contact"] select _retreat;
@@ -68,7 +76,20 @@ if (_stage == "escort" && {_arrived == count _crew} && {_partyNear}) then {
     [_district,_id,"escort","field","workers at the depot; hold while they bring the fuel pump online"] call AFW_fnc_campaignLog;
 };
 if (_stage == "field") then {
-    private _canWork = _partyNear && {_arrived > 0} && {!_enemyNear};
+    private _mina = AFW_campaignObjects getOrDefault [_id + "-delegate-2",objNull];
+    private _reason = switch true do {
+        case (!alive _mina): {"Mina is missing. Bring the surviving crew to shelter."};
+        case (lifeState _mina == "INCAPACITATED" || {_mina getVariable ["incapacitated",false]} || {_mina getVariable ["ACE_isUnconscious",false]}): {"Mina needs medical help at the pump."};
+        case (_mina distance2D _depot >= 14): {"Waiting for Mina. Walk with her to the pump."};
+        case (!_partyNear): {"Escort away. Return to the workers at the pump."};
+        case (_enemyNear): {"Work paused. A hostile is close to the depot."};
+        default {"Mina is repairing the fuel pump."};
+    };
+    private _canWork = _reason == "Mina is repairing the fuel pump.";
+    if (_reason != _op getOrDefault ["workReason",""]) then {
+        _op set ["workReason",_reason]; _op set ["workAt",+date];
+        [_district,_id,"pump",_reason,[_op getOrDefault ["depotWork",0],_arrived,_partyNear]] call AFW_fnc_campaignLog;
+    };
     private _work = _op getOrDefault ["depotWork",0];
     if (_canWork) then { _work = _work + 1; _op set ["depotWork",_work] };
     _op set ["safe",_canWork];

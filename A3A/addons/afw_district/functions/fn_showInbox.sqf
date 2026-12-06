@@ -54,6 +54,17 @@ private _approach = if ((_route # 1) isEqualTo []) then {""} else {
 _body = format ["<t color='#c7d9c0'>%1</t><br/>%2<br/>%3<br/>%4<br/><br/>%5",
     format [localize "STR_AFW_R06_TABLET_CURRENT",_route # 2],_route # 3,_approach,
     localize "STR_AFW_R06_TABLET_TRAVEL_NOTE",_body];
+private _board = AFW_board # 1;
+private _after = _board getOrDefault ["depotAfter",[]];
+if (_after isNotEqualTo []) then {
+    _body = format ["<t color='#b5e1ce'>DEPOT REPORT · %1</t><br/>%2<br/>Eastern post · %3<br/><br/>%4",format ["%1:%2",_after # 1 # 3,(["","0"] select (_after # 1 # 4 < 10)) + str (_after # 1 # 4)],_after # 0,_after # 2,_body];
+};
+private _cue = _board getOrDefault ["workCue",[]];
+if (_cue isNotEqualTo [] && {!(_cue # 7)}) then {
+    private _stamp = if (_cue # 4 isEqualTo []) then {"live"} else {format ["%1:%2",_cue # 4 # 3,(["","0"] select (_cue # 4 # 4 < 10)) + str (_cue # 4 # 4)]};
+    private _work = if (_cue # 2 < 0) then {""} else {format [" · %1/%2",_cue # 2,_cue # 3]};
+    _body = format ["<t color='#b5e1ce'>%1 · %2 · %3</t><br/>%4%5<br/><br/>%6",_cue # 0,_cue # 5,_stamp,_cue # 1,_work,_body];
+};
 private _control = (findDisplay 77210) displayCtrl 1001;
 _control ctrlSetStructuredText parseText _body;
 _control ctrlSetPositionH ((ctrlTextHeight _control) + 0.018 * safeZoneH);

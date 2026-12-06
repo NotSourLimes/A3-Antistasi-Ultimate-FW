@@ -28,6 +28,10 @@ while {true} do {
     private _areas = _view # 2;
     if (!isNull player) then {
         {
+            if (_x getVariable ["AFW_postClerk",""] != "" && {!(_x getVariable ["AFW_clerkAction",false])}) then {
+                _x setVariable ["AFW_clerkAction",true];
+                _x addAction ["Ask the council clerk who holds the post",{params ["_clerk"]; systemChat format ["%1: I have the post keys. There is no district guard on this gate. The occupation patrol from this post has ended. Police still take calls.",_clerk getVariable "AFW_postClerk"]},nil,3,true,true,"","alive _target",7];
+            };
             private _mode = _x getVariable ["AFW_conversation",""];
             if (_mode != "" && {!(_x getVariable ["AFW_localConversation",false])}) then {
                 _x setVariable ["AFW_localConversation",true];

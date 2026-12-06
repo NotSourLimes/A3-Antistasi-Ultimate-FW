@@ -119,6 +119,7 @@ if (_near && {isNull _truck}) then {
 };
 private _result="";
 if (!isNull _truck) then {
+    [_run,_truck,_goal] call AFW_fnc_roadRecovery;
     call AFW_fnc_serviceCheckpoint;
     _pos=_run get "position";
     if (!alive _truck || {!canMove _truck}) then {_result="disabled"};
@@ -127,11 +128,12 @@ if (!isNull _truck) then {
         private _fit=(keys _crew) select {alive (AFW_serviceObjects getOrDefault [_x,objNull])};
         if (_fit isNotEqualTo []) then { (AFW_serviceObjects get (_fit # 0)) assignAsDriver _truck; [AFW_serviceObjects get (_fit # 0)] orderGetIn true };
     };
-    if (!_near && {_result == ""}) then {
+    if (!_near && {_result == ""} && {!(_run getOrDefault ["roadBlocked",false])}) then {
         {deleteVehicle (AFW_serviceObjects getOrDefault [_x,objNull]); AFW_serviceObjects deleteAt _x} forEach (keys _crew);
         deleteVehicle _truck; AFW_serviceObjects deleteAt "vehicle"; deleteGroup (AFW_serviceObjects get "group"); AFW_serviceObjects deleteAt "group";
     };
 } else {
+    if (_run getOrDefault ["roadBlocked",false]) exitWith {};
     private _distance = _pos distance2D _goal;
     _pos=_pos getPos [8 min _distance,_pos getDir _goal];
     _run set ["position",_pos];

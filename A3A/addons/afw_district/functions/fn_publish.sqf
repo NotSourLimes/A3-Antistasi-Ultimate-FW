@@ -99,6 +99,29 @@ private _view = createHashMapFromArray [
     ["resumeNasua", "nasua" in AFW_resumePending], ["resumeMomea", "momea" in AFW_resumePending],
     ["repairState", AFW_state get "repairState"], ["repairTime", AFW_state get "repairTime"], ["holdTime", AFW_state get "holdTime"], ["secure", AFW_state get "holdTime" >= 28]
 ];
+// Both native surfaces consume this one report. Civil contacts know their own pump and desk.
+private _cue = [];
+private _sites = AFW_campaignWorld # 2 # 5;
+if (_depotActive) then {
+    private _stage = _activeField get "stage";
+    private _place = if (_stage in ["briefed","evacuating"]) then {_sites get "refuge"} else {_sites get "meeting"};
+    private _message = switch (_stage) do {
+        case "briefed": {"Meet Alain and Mina at the roadside shelter."};
+        case "escort": {if (_activeField getOrDefault ["stalled",false]) then {"Worker blocked. Get alongside and use Guide the crew to the road."} else {"Walk beside Alain and Mina to the clinic pump."}};
+        case "evacuating": {"Take the surviving workers back to the shelter."};
+        default {_activeField getOrDefault ["workReason","Waiting for Mina at the pump."]};
+    };
+    _cue = ["Fuel depot",_message,if (_stage == "field") then {_activeField getOrDefault ["depotWork",0]} else {-1},
+        [14,32] select (_activeField getOrDefault ["mode",""] == "armed"),_activeField getOrDefault ["workAt",_activeField getOrDefault ["fieldAt",[]]],"Ouméré depot crew",_place,false];
+};
+if (_depotReceipt isNotEqualTo []) then {
+    _view set ["depotAfter",[_depotReceipt # 4,_depotReceipt # 5,((_campaign get "districts") get "east") get "reason",_sites get "meeting"]];
+    if (_cue isEqualTo [] && {_depotReceipt # 3 == "operating"}) then {_cue = ["Fuel depot","Pump running. Visit the eastern post for the council notice.",-1,0,_depotReceipt # 5,"Ouméré depot crew",_sites get "meeting",true]};
+};
+if (AFW_state get "active" == "nasua" && {AFW_state get "nasua" == "contact"}) then {
+    _cue = ["Nasua workshop",[_view] call AFW_fnc_repairText,_view get "repairTime",75,[],"Repair crew",_view get "yard",false];
+};
+_view set ["workCue",_cue];
 if (_view isEqualTo (missionNamespace getVariable ["AFW_lastView", createHashMap])) exitWith {};
 AFW_lastView = _view;
 private _revision = (AFW_state get "revision") + 1;
