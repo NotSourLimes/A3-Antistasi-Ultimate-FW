@@ -9,7 +9,7 @@ private _anchors=AFW_state get "anchors";
 private _target=_anchors get (["yard","enquiryRoad"] select (_duty == "clinic transport"));
 if (_linked) then {
     _target=AFW_priorityRoadStops getOrDefault [_shipment,[]];
-    if (_target isEqualTo []) then {_run set ["freightRouteFailed",true]};
+    if (_target isEqualTo []) then {_run set ["freightRouteFailed",true];_run set ["freightReason","no surveyed receiving stop"]};
 };
 private _funded=_linked || {_duty == "clinic transport"};
 private _pos=_run getOrDefault ["liaisonPos",+(_anchors get "stationRoad"),true];
@@ -29,7 +29,7 @@ if (!_near && {!isNull _lead}) then {
         _run set ["clinicHeading",getDir _car];
         private _hits=getAllHitPointsDamage _car;
         if (count _hits==3) then {_run set ["clinicHits",[_hits # 0,_hits # 2]]};
-        if (_linked && {driver _car!=_lead || {_ids findIf {vehicle (AFW_objects getOrDefault [_x,objNull])!=_car}>=0}}) then {_run set ["freightRouteFailed",true]};
+        if (_linked && {driver _car!=_lead || {_ids findIf {vehicle (AFW_objects getOrDefault [_x,objNull])!=_car}>=0}}) then {_run set ["freightRouteFailed",true];_run set ["freightReason","crew separated from vehicle at simulation handover"]};
     };
     {
         private _unit=AFW_objects getOrDefault [_x,objNull];
@@ -129,7 +129,10 @@ if (_linked) exitWith {
         AFW_serviceObjects deleteAt "freightSearch";
         _run deleteAt "freightPath";
         _p set ["motor",["arrived","interrupted"] select _failed];
-        if (!_failed) then {_p set [_shipment,"received"]};
+        if (!_failed) then {_p set [_shipment,"received"]} else {
+            diag_log format ["[AFW] Freight interruption | %1 | stop %2 | last %3 | driver %4 | live %5 | reason %6",
+                _ids,_target,_pos,if (isNull _car) then {"offscreen"} else {str driver _car},!isNull _lead,_run getOrDefault ["freightReason","crew, vehicle or fuel unavailable"]];
+        };
         diag_log format ["[AFW] District freight | LR CL01 | %1 | %2 | %3 | ATL %4",_ids,_shipment,_p get "motor",_pos];
         _p set ["dispatchNote",format ["%1 · Sela Manu, motor pool: %2", [daytime,"HH:MM"] call BIS_fnc_timeToString,
             if (_failed) then {"LR CL01 missed its delivery. Collect the reserve load in person."} else {format ["LR CL01 checked in at %1. Lantern Liaison is released.",["Nasua workshop","Ouméré clinic"] select (_shipment=="clinic")]}]];
