@@ -79,9 +79,9 @@ if (_stage == "field") then {
     private _mina = AFW_campaignObjects getOrDefault [_id + "-delegate-2",objNull];
     private _reason = switch true do {
         case (!alive _mina): {"Mina is missing. Bring the surviving crew to shelter."};
-        case (lifeState _mina == "INCAPACITATED" || {_mina getVariable ["incapacitated",false]} || {_mina getVariable ["ACE_isUnconscious",false]}): {"Mina needs medical help at the pump."};
+        case (lifeState _mina == "INCAPACITATED" || {_mina getVariable ["incapacitated",false]} || {_mina getVariable ["ACE_isUnconscious",false]}): {"Give Mina medical aid at the pump."};
         case (_mina distance2D _depot >= 14): {"Waiting for Mina. Walk with her to the pump."};
-        case (!_partyNear): {"Escort away. Return to the workers at the pump."};
+        case (!_partyNear): {"Return to Mina at the pump."};
         case (_enemyNear): {"Work paused. A hostile is close to the depot."};
         default {"Mina is repairing the fuel pump."};
     };

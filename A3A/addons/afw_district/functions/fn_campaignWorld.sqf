@@ -29,6 +29,7 @@ private _desk = {
         if (_key find "post-" == 0) then {
             removeAllWeapons _clerk; _clerk forceAddUniform "U_C_Journalist"; _clerk addHeadgear "H_Cap_tan";
             _clerk setVariable ["AFW_postClerk",_label,true];
+            if (_key == "post-east") then {_clerk setName "Litia"; _clerk setVariable ["AFW_clerkName","Litia",true]};
         };
         doStop _clerk;
         _clerk enableDynamicSimulation true;

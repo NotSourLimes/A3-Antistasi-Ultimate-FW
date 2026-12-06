@@ -30,12 +30,12 @@ while {true} do {
         {
             if (_x getVariable ["AFW_postClerk",""] != "" && {!(_x getVariable ["AFW_clerkAction",false])}) then {
                 _x setVariable ["AFW_clerkAction",true];
-                _x addAction ["Ask the council clerk who holds the post",{params ["_clerk"]; systemChat format ["%1: I have the post keys. There is no district guard on this gate. The occupation patrol from this post has ended. Police still take calls.",_clerk getVariable "AFW_postClerk"]},nil,3,true,true,"","alive _target",7];
+                _x addAction [format ["Ask %1: Who holds the post?",_x getVariable ["AFW_clerkName","the council clerk"]],{params ["_clerk"]; systemChat format ["%1: I have the post keys. There is no district guard on this gate. The occupation patrol from this post has ended. Police still take calls.",_clerk getVariable "AFW_postClerk"]},nil,3,true,true,"","alive _target",7];
             };
             private _mode = _x getVariable ["AFW_conversation",""];
             if (_mode != "" && {!(_x getVariable ["AFW_localConversation",false])}) then {
                 _x setVariable ["AFW_localConversation",true];
-                private _name = ["Speak to Mere Katoa","Speak to the crew lead"] select (_mode == "depot");
+                private _name = ["Speak to Mere Katoa","Speak to Alain Varo"] select (_mode == "depot");
                 _x addAction [_name,{[_this # 3] call AFW_fnc_opsMenu},_mode,3,true,true,"",
                     "alive _target && {alive _this} && {isNull objectParent _this}",8];
             };

@@ -11,14 +11,12 @@ private _cue = _view getOrDefault ["workCue",[]];
 private _field = _display displayCtrl 77410;
 if (isNull _field) then {
     _field = _display ctrlCreate ["RscStructuredText",77410];
-    _field ctrlSetPosition [safeZoneX + 0.741*safeZoneW,safeZoneY + 0.20*safeZoneH,0.247*safeZoneW,0.080*safeZoneH];
+    _field ctrlSetPosition [safeZoneX + 0.741*safeZoneW,safeZoneY + 0.20*safeZoneH,0.247*safeZoneW,0.116*safeZoneH];
     _field ctrlSetBackgroundColor [0.035,0.075,0.064,0.82]; _field ctrlCommit 0;
 };
-if (_cue isNotEqualTo [] && {_cue # 7} && {uiNamespace getVariable ["AFW_completedCue",[]] isNotEqualTo (_cue # 4)}) then {
-    uiNamespace setVariable ["AFW_completedCue",_cue # 4]; uiNamespace setVariable ["AFW_cueUntil",diag_tickTime + 12];
-};
-private _show = _cue isNotEqualTo [] && {player distance2D (_cue # 6) < 210} &&
-    {!(_cue # 7) || {diag_tickTime < uiNamespace getVariable ["AFW_cueUntil",0]}};
+private _atBoard = !isNil "mapX" && {player distance2D mapX < 50};
+private _show = _cue isNotEqualTo [] && {(_view get "depotActive") || {player distance2D (_cue # 6) < 210} ||
+    {_cue # 7 && {_atBoard || {player distance2D (_view get "postDestination") < 90}}}};
 _field ctrlShow _show;
 if (_show) then {
     private _work = if (_cue # 2 < 0) then {""} else {format ["   %1 / %2",_cue # 2,_cue # 3]};

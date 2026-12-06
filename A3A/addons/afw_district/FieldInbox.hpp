@@ -77,6 +77,7 @@ class AFW_FieldInbox {
             action = "['mapHQ'] call AFW_fnc_tabletAction";
         };
         class MarkJob : MarkHQ {
+            idc = 77411;
             x = "safeZoneX + safeZoneW * 0.5 - safeZoneH * 0.06";
             text = "$STR_AFW_R06_MARK_JOB";
             action = "['mapJob'] call AFW_fnc_tabletAction";

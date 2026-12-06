@@ -36,12 +36,12 @@ if (count _op > 0) exitWith {
         private _location = [_site,_shelter] select (_stage in ["briefed","evacuating"]);
         private _label = ["Ouméré clinic depot","Ouméré roadside shelter"] select (_stage in ["briefed","evacuating"]);
         private _cue = switch (_stage) do {
-            case "briefed": {"Meet Alain Varo beside the shelter. Speak to him and choose a quiet escort or an armed defence."};
-            case "escort": {"Walk with Alain and Mina toward the clinic depot. They wait if you leave them behind."};
+            case "briefed": {"Speak to Alain Varo at the roadside shelter."};
+            case "escort": {"Walk beside Alain and Mina to the clinic pump."};
             case "evacuating": {"Stay with the surviving workers until they reach the roadside shelter. The depot is being left behind."};
-            default {if (_op getOrDefault ["safe",false]) then {"The workers are starting the pump. Stay at the depot until Lantern Liaison confirms the handover."} else {"Keep the occupation away from the depot so Alain and Mina can work. If the site is lost, escort them to shelter."}};
+            default {_op getOrDefault ["workReason","Stay with Mina at the pump."]};
         };
-        if (_op getOrDefault ["stalled",false]) then { _cue = _cue + " A worker is blocked. Get alongside and choose Guide the crew to the road in Local actions." };
+        if (_op getOrDefault ["stalled",false]) then { _cue = "Go to the delayed worker. Choose Guide the crew to the road in Local actions." };
         [_location,_shelter,_label,_cue,_stage != "briefed" && {_op get "mode" == "armed"} && {!(_op getOrDefault ["safe",false])}]
     };
     if (_kind == "council") then {
@@ -111,6 +111,12 @@ if (_assembly getOrDefault ["status",""] == "idle") then {
 };
 if (count _op == 0 && {AFW_state get "active" == ""} && {_assembly getOrDefault ["status",""] == "idle"} && {((_campaign get "closed") getOrDefault ["east-depot",[]]) param [3,""] == "operating"}) then {
     private _east = AFW_campaignWorld # 2;
-    _route = [_east # 4,_east # 4,"Ouméré district post","Pump running. Check the council notice at the post. " + (((_campaign get "districts") get "east") get "reason"),false];
+    private _district = (_campaign get "districts") get "east";
+    private _next = switch (_district get "status") do {
+        case "withdrawing": {"Read the post notice while the soldiers assemble."};
+        case "civilian handover": {"Ask Litia, the council clerk at the post table, who holds the keys."};
+        default {"Read the eastern post notice for the current authority."};
+    };
+    _route = [_east # 4,_east # 4,"Ouméré district post",_next,false];
 };
 _route
