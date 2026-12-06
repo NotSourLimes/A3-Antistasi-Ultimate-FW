@@ -26,6 +26,7 @@ private _isDepot = _active getOrDefault ["kind",""] == "depot";
 private _northTown = (AFW_campaignWorld # 0 # 2 # 1) # 0;
 private _southTown = (AFW_campaignWorld # 1 # 2 # 0) # 0;
 private _activeId = _active getOrDefault ["id",""];
+if (_action in ["practice","lastShift","islandPractice"] && {((_teams get "Lantern Liaison") # 2)=="district-freight"}) exitWith {"Lantern Liaison is on the dispatch run. Stage a different exercise in a fresh slot."};
 
 if (_action in ["travel","return"]) exitWith {
     [_actor,["onward","hq"] select (_action == "return"),_solo] call AFW_fnc_travelField
@@ -55,6 +56,7 @@ if (_action in ["notice","post","staff","civic","agreement","audit","terms","sta
                 "The civic council is still hearing objections. Complete the local recovery job."
             };
             private _old = +(_teams get _team);
+            if (_old # 2 != "") exitWith {"That team is committed. Check its dispatch before assigning the civic desk."};
             if (_old # 0 != "") then {
                 private _previous = (((_districts get (_old # 0)) get "towns") get (_old # 1));
                 _previous set ["status","disputed"];
@@ -149,6 +151,7 @@ switch (_action) do {
     };
     case "assist": {
         private _assignment = _teams get _id;
+        if (_assignment # 2 != "") exitWith {"That team already has an assignment."};
         _assignment set [2,_activeId];
         _active set ["team",_id];
         [_active get "district",_id,"available or home desk",_activeId,format ["home %1/%2",_assignment # 0,_assignment # 1]] call AFW_fnc_campaignLog;

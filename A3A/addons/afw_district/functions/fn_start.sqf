@@ -143,6 +143,8 @@ diag_log format ["[AFW R10] Field issue %1",AFW_fieldIssue];
 _record getOrDefault ["resistanceFund",0,true];
 _record getOrDefault ["resistanceLedger",createHashMap,true];
 _record getOrDefault ["serviceRun",createHashMap,true];
+AFW_prioritySites = [AFW_profile getOrDefault ["priorityStops",createHashMap],_record get "anchors",AFW_profile get "campaignDistricts"] call AFW_fnc_prioritySites;
+_record getOrDefault ["priorities",createHashMap,true];
 AFW_serviceObjects = createHashMap;
 AFW_state = _record;
 AFW_loaded = nil;

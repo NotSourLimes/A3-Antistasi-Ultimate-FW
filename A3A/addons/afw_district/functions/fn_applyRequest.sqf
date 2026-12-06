@@ -14,6 +14,13 @@ if (_id == "sponsor" && {_operation == "respawn"}) exitWith {
     if (_listenHost) then {[_actor,"respawn"] call AFW_fnc_issueKit}
     else {[_actor,"respawn"] remoteExecCall ["AFW_fnc_issueKit",_actor]};
 };
+if (_id == "priorities") exitWith {
+    private _solo=_listenHost && {missionNamespace getVariable ["AFW_SoloTest",false]} && {count (allPlayers - entities "HeadlessClient_F")==1};
+    private _reply=[_operation,_actor,_solo] call AFW_fnc_priorityRequest;
+    if (_reply!="") then {_reply remoteExecCall ["systemChat",_sender]};
+    call AFW_fnc_orders;
+    call AFW_fnc_publish;
+};
 if (_id == "service") exitWith {
     private _reply=[_actor,_operation] call AFW_fnc_serviceRequest;
     _reply remoteExecCall ["systemChat",_sender];
@@ -211,17 +218,7 @@ if (_receipt isNotEqualTo []) then {
     _message = format ["%1 | %2 | %3 credits. %4", _receipt # 0, _receipt # 1, _receipt # 2, _receipt # 3];
 } else {
     if (_operation == "accept") then {
-        private _strategy = AFW_state get "campaign";
-        private _north = (_strategy get "districts") get ((AFW_campaignWorld # 0) # 0);
-        if (_actor distance mapX <= 7 && {_active == ""} && {_phase == "offered"} &&
-            {count (_strategy get "active") == 0} && {_job != "nasua" || {_north get "status" == "operating"}}) then {
-            if (_job == "nasua") then {
-                (((_strategy get "teams") get "Harbour Watch")) set [2,AFW_state get "yardId"];
-            };
-            AFW_state set ["active", _job];
-            AFW_state set [_job, ["observe", "muster"] select (_job == "nasua")];
-            diag_log format ["[AFW] Accepted %1.", AFW_state get (["caseId", "yardId"] select (_job == "nasua"))];
-            call AFW_fnc_materialize;
+        if (_actor distance mapX <= 7 && {[_job] call AFW_fnc_acceptJob}) then {
             _message = [
                 format [localize "STR_AFW_R06_YARD_ACCEPT", _workshopName, AFW_state get "alliedId"],
                 localize "STR_AFW_R06_MOMEA_ACCEPT"

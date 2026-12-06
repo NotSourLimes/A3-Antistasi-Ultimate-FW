@@ -1,7 +1,15 @@
 // Snapshot the objects before serialisation or removing a distant scene.
 private _run = AFW_state getOrDefault ["serviceRun",createHashMap];
 private _car=AFW_serviceObjects getOrDefault ["clinicCar",objNull];
-if (!isNull _car) then {_run set ["clinicPos",getPosATL _car]; _run set ["clinicDamage",damage _car]};
+if (!isNull _car) then {
+    private _pool=if (count _run==0) then {(AFW_state getOrDefault ["priorities",createHashMap]) getOrDefault ["motorPool",createHashMap]} else {_run};
+    _pool set ["clinicPos",getPosATL _car]; _pool set ["clinicDamage",damage _car];
+    _pool set ["clinicFuel",fuel _car]; _pool set ["clinicHeading",getDir _car]; _pool set ["clinicDisabled",!canMove _car];
+    private _hits=getAllHitPointsDamage _car;
+    if (count _hits==3) then {_pool set ["clinicHits",[_hits # 0,_hits # 2]]};
+    private _lead=AFW_objects getOrDefault [(AFW_profile get "liaisonIds") # 0,objNull];
+    if (!isNull _lead) then {_pool set ["liaisonPos",getPosATL _lead]};
+};
 private _truck = AFW_serviceObjects getOrDefault ["vehicle",objNull];
 if (isNull _truck || {count _run == 0}) exitWith {};
 _run set ["position",getPosATL _truck];

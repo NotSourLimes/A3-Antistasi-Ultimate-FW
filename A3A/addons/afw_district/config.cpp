@@ -21,6 +21,13 @@ class CfgFunctions {
             class terrainProfile {};
             class fieldContractActor {};
             class issueKit {};
+            class acceptJob {};
+            class clinicRefill {};
+            class priorityRoad {};
+            class prioritySites {};
+            class priorityRequest {};
+            class priorityTick {};
+            class priorityView {};
             class fieldIssue {};
             class restoreIssue {};
             class fittingDraft {};

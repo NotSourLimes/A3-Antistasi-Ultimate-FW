@@ -2,7 +2,7 @@ if (!isServer || {isRemoteExecuted}) exitWith {};
 
 // One district review follows the yard outcome. The existing field groups can each cover one duty.
 if (AFW_state get "nasua" != "resolved" || {(AFW_state get "districtTurn") isNotEqualTo []}) exitWith {};
-if ((((AFW_state get "campaign") get "teams") get "Lantern Liaison") # 2 == "LR-SERVICE-01") exitWith {};
+if ((((AFW_state get "campaign") get "teams") get "Lantern Liaison") # 2 in ["LR-SERVICE-01","district-freight"]) exitWith {};
 private _remaining = (AFW_state get "districtDelay") - 1;
 AFW_state set ["districtDelay", _remaining max 0];
 if (_remaining > 0) exitWith {};

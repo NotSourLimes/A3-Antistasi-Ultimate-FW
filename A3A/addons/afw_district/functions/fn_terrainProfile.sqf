@@ -29,6 +29,7 @@ _actors set [_liaisonIds # 1, ["liaison", "C_Man_casual_3_F_tanoan", "", 0, 0, "
 _actors set [_transportId, ["vehicle", "C_Offroad_01_F", "", 0, 0, "Supplier offroad"]];
 createHashMapFromArray [
     ["world", "Tanoa"], ["towns", ["La Rochelle", "Momea", "Nasua", "Lami", "Lifou", "Tanouka", "Ouméré", "Port-Boisé", "Lijnhaven"]],
+    ["priorityStops",createHashMapFromArray [["parts",["","yard"]],["yard",["","refuge"]],["fuel",["east","bay"]],["clinic",["east","refuge"]]]],
     ["campaignDistricts",call AFW_fnc_campaignProfile],
     ["enquiryName", "Momea"], ["stationName", "La Rochelle"], ["workshopName", "Nasua"],
     ["caseId", "MOM-CASE-01"], ["dutyId", "LR-DUTY-01"], ["yardId", "NASUA-YARD-01"],

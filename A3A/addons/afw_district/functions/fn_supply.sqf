@@ -24,6 +24,8 @@ switch (_operation) do {
     };
     case "transport": {
         if ("supplier-transport" in _ledger) exitWith { "The single PMC offroad purchase has already been used." };
+        private _dispatch=AFW_state getOrDefault ["priorities",createHashMap];
+        if (_dispatch getOrDefault ["choice",""]!="" && {_dispatch get "yard"!="received"}) exitWith {"Nasua dispatcher: Offroad bookings are on hold until the workshop receives its spares. Your credits are untouched."};
         if ((AFW_state get "balance") < _vehiclePrice) exitWith { format ["The PMC offroad costs %1 credits.", _vehiclePrice] };
         private _class = (AFW_specs get _transportId) # 1;
         private _hq = getPosATL mapX;
