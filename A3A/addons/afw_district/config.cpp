@@ -27,6 +27,9 @@ class CfgFunctions {
             class roadRequest {};
             class roadTick {};
             class fieldIntel {};
+            class shiftReview {};
+            class balloonDuty {};
+            class watchReview {};
             class cameraSample {};
             class fieldActions {};
             class freePolice {};

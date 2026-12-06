@@ -11,6 +11,14 @@ if (count _sites<3) exitWith {};
         if (_spot isEqualTo [] || {surfaceIsWater _spot}) then {continue};
         {_rec set _x} forEach [["home",+_spot],["position",+_spot],["heading",0],["damage",0],["fuel",1],["permit",""],["last",""],["case",""],["name",_name],["bay",+_bay]];
     };
+    private _passing=AFW_shiftLocal getOrDefault ["truck",objNull];
+    if (alive _owner && {alive _passing} && {abs speed _passing>3} && {_rec get "case" in ["","closed"]} && {_owner distance2D _place<65}) then {
+        private _seen=[lifeState _owner!="INCAPACITATED",_owner distance _passing,cos ((_owner getDir _passing)-getDir _owner),[_owner,"VIEW",_passing] checkVisibility [eyePos _owner,aimPos _passing],fog] call AFW_fnc_witnessEvidence;
+        if (_seen!="") then {
+            private _shift=AFW_state get "shift";
+            ["resident/"+_id+"/"+(_shift getOrDefault ["ticket","LR-RELIEF-01"]),"Roadside resident",getPosATL _owner,format ["%1: %2",_name,["Something large went past the stand.","I saw a transport truck pass the stand."] select (_seen=="clear")]] call AFW_fnc_fieldIntel;
+        };
+    };
     private _quad=AFW_shiftLocal getOrDefault [_id,objNull];
     private _near=_visitors findIf {_x distance2D (_rec get "position")<200}>=0;
     if (_near && {isNull _quad}) then {

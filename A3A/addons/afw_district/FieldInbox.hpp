@@ -94,6 +94,11 @@ class AFW_FieldInbox {
             text = "District dispatch";
             action = "['dispatch'] call AFW_fnc_opsMenu";
         };
+        class ShareReport : MarkHQ {
+            x = "safeZoneX + safeZoneW * 0.5 + safeZoneH * 0.23";
+            y = "safeZoneY + safeZoneH * 0.645"; w = "safeZoneH * 0.12";
+            text = "Share entry"; action = "['share'] call AFW_fnc_opsMenu";
+        };
         class Close : MarkHQ {
             x = "safeZoneX + safeZoneW * 0.5 + safeZoneH * 0.23";
             w = "safeZoneH * 0.12";

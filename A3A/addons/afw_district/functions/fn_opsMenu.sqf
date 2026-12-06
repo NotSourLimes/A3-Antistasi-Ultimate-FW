@@ -23,7 +23,7 @@ private _description = _display displayCtrl 1711;
 private _balance = (AFW_board # 1) get "balance";
 private _titles = createHashMapFromArray [
     ["operations","Field contracts"],["field","Local actions"],["supplier","Supplier & gear"],
-    ["liaison","Resistance liaison"],["solo","Solo test tools"],["depot","Alain Varo"],["lami","Mere Katoa"]
+    ["share","Share a field report"],["liaison","Resistance liaison"],["solo","Solo test tools"],["depot","Alain Varo"],["lami","Mere Katoa"]
 ];
 _heading ctrlSetText format ["%1  |  %2 shared credits",_titles getOrDefault [_mode,"Operations"],_balance];
 private _rows = [_mode] call AFW_fnc_opsOptions;

@@ -9,6 +9,20 @@ private _add = {
     params ["_name","_code","_channel",["_why",""]];
     _rows pushBack [_name,_why,_code,_channel];
 };
+private _balloon=_board getOrDefault ["balloon",[]];
+if (_balloon isNotEqualTo []) then {
+    _balloon params ["_state","_holder","_position","_charge"];
+    if (_mode=="supplier" && {_atHQ} && {_state=="store" || {_state=="spent" && {_holder==getPlayerUID player}}}) then {
+        ["Sign out or recharge balloon","balloonIssue","freeField","One recoverable district kit. Six minutes of daylight observation."] call _add;
+    };
+    if (_mode=="field" && {_state=="carried"} && {_holder==getPlayerUID player}) then {["Raise tethered balloon","balloonPlace","freeField"] call _add};
+    if (_mode=="field" && {_state in ["deployed","exhausted"]} && {player distance2D _position<6}) then {["Recover balloon kit","balloonRecover","freeField"] call _add};
+};
+if (_mode=="share") then {
+    {_x params ["_key","_report"];_report params ["_source","_when","_grid","_text"];
+     [format ["%1 · %2 · %3",_source,_grid,[_when # 3+(_when # 4)/60,"HH:MM"] call BIS_fnc_timeToString],"share/"+_key,"freeField",_text] call _add;
+    } forEach (_board getOrDefault ["shareable",[]]);
+};
 private _kit=_board getOrDefault ["camera",[]];
 if (_kit isNotEqualTo [] && {_mode=="supplier"} && {_atHQ} && {_kit # 0=="store"}) then {
     ["Sign out field camera","cameraIssue","freeField","One shared camera. Deploy facing the road from Local actions."] call _add;

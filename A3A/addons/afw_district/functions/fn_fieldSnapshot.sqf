@@ -13,5 +13,7 @@ private _book=AFW_state get "loanBook";
     private _quad=AFW_shiftLocal getOrDefault [_x,objNull];
     if (!isNull _quad) then {_y set ["position",getPosATL _quad];_y set ["heading",getDir _quad];_y set ["damage",damage _quad];_y set ["fuel",fuel _quad]};
 } forEach _book;
+private _anchor=AFW_shiftLocal getOrDefault ["balloonAnchor",objNull];
+if (!isNull _anchor && {!alive _anchor}) then {(AFW_state get "balloon") set ["state","lost"]};
 private _camera=AFW_shiftLocal getOrDefault ["camera",objNull];
 if (!isNull _camera && {!alive _camera}) then {(AFW_state get "fieldKit") set ["state","broken"]};
