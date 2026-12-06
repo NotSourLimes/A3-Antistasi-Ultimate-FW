@@ -30,6 +30,7 @@ _actors set [_transportId, ["vehicle", "C_Offroad_01_F", "", 0, 0, "Supplier off
 createHashMapFromArray [
     ["world", "Tanoa"], ["towns", ["La Rochelle", "Momea", "Nasua", "Lami", "Lifou", "Tanouka", "Ouméré", "Port-Boisé", "Lijnhaven"]],
     ["priorityStops",createHashMapFromArray [["parts",["","yard"]],["yard",["","refuge"]],["fuel",["east","bay"]],["clinic",["east","refuge"]]]],
+    ["roadDutyStop","yard"],
     ["motorStops",[["yard","parts"],["clinic","clinic"]]],
     ["campaignDistricts",call AFW_fnc_campaignProfile],
     ["enquiryName", "Momea"], ["stationName", "La Rochelle"], ["workshopName", "Nasua"],

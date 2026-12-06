@@ -27,3 +27,7 @@ From the game fork, run the following before building. Supply the companion dire
 Review and commit the change to `A3A/addons/afw_district/pmcFieldDraft.sqf`, then build and deploy. This file contains the ten loadout slots only. A fresh PMC receives that issue. At HQ, **Reissue PMC Field Draft** applies it to an existing operator and keeps their equipped backpack and its cargo. Loading a saved operator retains their saved inventory. Missing equipment uses the fitting-room resolver; a checkout with an empty template uses its existing sponsor kit.
 
 The companion handbook is distributed separately as **AFW-Developer-Handbook.zip**. In a companion installation its entry point is **docs/handbook/README.md**. The build and launcher instructions on this page work directly from the fork.
+
+### The road to Nasua
+
+With the district pilot enabled, open **Field contracts** at HQ while the northern post is operating and the Nasua spares run is still available. Sela offers **Open the road to Nasua** and **Observe the Nasua turning**. An observation goes to Sela through **Local actions** while the observer has a clear view of the patrol. Sela keeps the spares booked. Once the patrol gives up the turning, Sela and Koa can deliver the spares in **LR CL01** when free. The dispatch entry in the field tablet and the supplier ledger show the current state. A completed shipment or previous northern handover remains valid in an older save.

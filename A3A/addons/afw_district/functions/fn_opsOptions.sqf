@@ -31,6 +31,12 @@ if (_mode == "operations" && {_atHQ}) then {
         ["Accept Nasua defence (armed)","accept","nasua","Protect the mechanics while they repair the workshop offroad. If the yard falls, take the crew to the refuge."] call _add;
     };
 };
+if (_mode=="field" && {_active=="road"}) then {
+    if (((_board get "roadDuty") # 1)=="observe") then {
+        ["Report the road detail to Sela","report","roadDuty","Call from a clear view of the patrol at the workshop turning."] call _add;
+    };
+    ["Break off and keep the booking","leave","roadDuty","Sela keeps the load and can offer this job again at HQ."] call _add;
+};
 if (_mode == "field" && {_board get "servicePhase" != ""}) then {
     ["Locate Momea service road","road","localMap","The workshop expects an occupation truck. Mark the reported road. From the field you can observe it, report a sighting, or intervene."] call _add;
 };

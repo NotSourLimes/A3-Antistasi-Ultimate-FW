@@ -3,6 +3,8 @@ private _campaign = AFW_state get "campaign";
 private _op = _campaign get "active";
 private _anchors = AFW_state get "anchors";
 private _route = [[],[],localize "STR_AFW_R06_NO_JOB",localize "STR_AFW_R06_PICK_JOB",false];
+private _roadRoute=(call AFW_fnc_roadView) param [2,[]];
+if (_roadRoute isNotEqualTo []) exitWith {_roadRoute};
 private _caseRoute=(call AFW_fnc_overdueView) # 1;
 if (_caseRoute isNotEqualTo []) exitWith {_caseRoute};
 private _legacy = AFW_state get "active";

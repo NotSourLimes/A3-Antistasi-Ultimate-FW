@@ -1,11 +1,10 @@
 // Active actors live in the operation checkpoint. A saved casualty cannot respawn.
-params ["_op", ["_build",false]];
+params ["_op", ["_build",false],["_objects",AFW_campaignObjects],["_groups",AFW_campaignAi]];
 private _registry = _op get "actors";
-private _groups = AFW_campaignAi;
 {
     private _key = _x;
     _y params ["_class","_role","_pos","_dir","_damage","_alive"];
-    private _unit = AFW_campaignObjects getOrDefault [_key,objNull];
+    private _unit = _objects getOrDefault [_key,objNull];
     if (!_build) then {
         if (!isNull _unit) then {
             _y set [2,getPosATL _unit];
@@ -15,7 +14,7 @@ private _groups = AFW_campaignAi;
         };
         continue
     };
-    if (!_alive || {_key in AFW_campaignObjects}) then { continue };
+    if (!_alive || {_key in _objects}) then { continue };
     private _unit = objNull;
     if (_role == "vehicle") then {
         _unit = createVehicle [_class,_pos,[],0,"CAN_COLLIDE"];
@@ -51,6 +50,6 @@ private _groups = AFW_campaignAi;
             if (_foreman) then { _unit setVariable ["AFW_conversation","depot",true] };
         };
         _unit setDamage _damage;
-        AFW_campaignObjects set [_key,_unit];
+        _objects set [_key,_unit];
     };
 } forEach _registry;

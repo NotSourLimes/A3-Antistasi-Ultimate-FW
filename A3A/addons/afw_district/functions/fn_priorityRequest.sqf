@@ -13,13 +13,15 @@ if (_action == "stage") exitWith {
     _p set ["wait",0];
     "Open Field contracts and choose which district to cover. Staging reserves nothing."
 };
-if (_action in ["yard","clinic","pass","auto"]) exitWith {
+if (_action in ["yard","clinic","pass","auto","roadBook"]) exitWith {
     if (_choice != "" || {_action != "auto" && {!_hq}}) exitWith {"Check the dispatch book for the current assignment."};
     if (_action == "auto" && {!isNull _actor || {_p get "wait" < 300}}) exitWith {""};
     private _campaign=AFW_state get "campaign";
+    if (_action=="roadBook" && {(_busy || {((AFW_state getOrDefault ["roadDuty",createHashMap]) getOrDefault ["control",""])!="held"})}) exitWith {"The road booking is unavailable."};
     private _assigned=switch (_action) do {
         case "yard": {"clinic"};
-        case "clinic": {"yard"};
+        case "clinic";
+        case "roadBook": {"yard"};
         default {if ((((_campaign get "closed") getOrDefault ["east-depot",[]]) param [3,""]) == "operating") then {"clinic"} else {"yard"}};
     };
     private _armed=false;

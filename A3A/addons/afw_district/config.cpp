@@ -24,6 +24,9 @@ class CfgFunctions {
             class acceptJob {};
             class clinicRefill {};
             class priorityRoad {};
+            class roadRequest {};
+            class roadTick {};
+            class roadView {};
             class overdueWorld {};
             class overdueRequest {};
             class overdueView {};

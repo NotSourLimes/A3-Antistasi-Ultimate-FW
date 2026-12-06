@@ -19,6 +19,11 @@ if (_id == "overdue") exitWith {
     if (_reply!="") then {_reply remoteExecCall ["systemChat",_sender]};
     call AFW_fnc_publish;
 };
+if (_id == "roadDuty") exitWith {
+    private _reply=[_operation,_actor] call AFW_fnc_roadRequest;
+    if (_reply!="") then {_reply remoteExecCall ["systemChat",_sender]};
+    call AFW_fnc_publish;
+};
 if (_id == "priorities") exitWith {
     private _solo=_listenHost && {missionNamespace getVariable ["AFW_SoloTest",false]} && {count (allPlayers - entities "HeadlessClient_F")==1};
     if (_operation in ["collect","deliver"] && {!([_target,_actor,_operation] call AFW_fnc_freightAction)}) exitWith {};

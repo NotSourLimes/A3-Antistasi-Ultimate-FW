@@ -50,7 +50,9 @@ if (_assignment == "" && {_ticks >= _decisionAt} && {_team # 2 == ""} && {_team 
     _team set [2,_id];
     _run set ["assignmentNote",format ["Sela Manu: Lantern Liaison took %1. Station car status at departure was %2.",_assignment,AFW_state get "duty"]];
 };
-[_run,_players,_team] call AFW_fnc_liaisonDuty;
+private _parkedFreight=(AFW_state getOrDefault ["roadDuty",createHashMap]) getOrDefault ["booking",false] && {_run getOrDefault ["dutyFinished",false]} &&
+    {((AFW_state get "priorities") get "motor") in ["queued","arrived"]};
+if (!_parkedFreight) then {[_run,_players,_team] call AFW_fnc_liaisonDuty};
 private _receiver = "supplier-relay" in (AFW_state get "ledger");
 if (!((AFW_state get "duty") in ["outbound","attending"]) || {(_run getOrDefault ["signal",[]]) param [1,""] != AFW_state get "dutyCase"}) then {_run deleteAt "signal"};
 if (_receiver && {_run get "receiverReport" == ""} && {AFW_state get "duty" in ["outbound","attending"]}) then {

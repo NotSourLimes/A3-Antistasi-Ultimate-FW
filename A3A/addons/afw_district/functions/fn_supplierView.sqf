@@ -37,6 +37,8 @@ private _lines = [
     ["","Resistance paid 20 credits for Lantern Liaison clinic transport."] select (_view get "clinicPaid"),
     "PMC ledger"
 ];
+private _road=_view getOrDefault ["roadDuty",[]];
+if (_road isNotEqualTo []) then {_lines insert [4,[_road # 3]]};
 {
     _x params ["_id", "_amount", "_reason"];
     _lines pushBack format ["%1 %2 | %3", ["", "+"] select (_amount > 0), _amount, _reason];

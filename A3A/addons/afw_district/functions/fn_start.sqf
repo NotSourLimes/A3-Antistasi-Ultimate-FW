@@ -50,7 +50,7 @@ private _valid = _record isEqualType createHashMap && {
     {_record get "terrain" == (AFW_profile get "world")} && {_record get "rules" == "0.2-pilot"} &&
     {_record get "caseId" == (AFW_profile get "caseId")} && {_record get "yardId" == (AFW_profile get "yardId")} &&
     {_record get "dutyId" == (AFW_profile get "dutyId")} && {_record get "occupationId" == (AFW_profile get "occupationId")} && {_record get "alliedId" == (AFW_profile get "alliedId")} &&
-    {_record get "active" in ["", "momea", "nasua"]} &&
+    {_record get "active" in ["", "momea", "nasua", "road"]} &&
     {_record get "momea" in ["offered", "observe", "enquiry", "resolved"]} &&
     {_record get "duty" in ["station", "outbound", "delayed-outbound", "attending", "returning", "delayed-returning", "unavailable"]} &&
     {_record get "nasua" in ["offered", "muster", "contact", "evacuating", "resolved"]} &&
@@ -165,6 +165,9 @@ if (_dispatchBook getOrDefault ["choice",""]!="") then {
 };
 AFW_serviceObjects = createHashMap;
 AFW_state = _record;
+AFW_roadObjects=createHashMap;
+AFW_roadGroups=createHashMap;
+_record getOrDefault ["roadDuty",createHashMap,true];
 AFW_overdueObjects = createHashMap;
 AFW_overdueTargets = [];
 publicVariable "AFW_overdueTargets";
@@ -221,7 +224,7 @@ AFW_stockExcluded = (markersX + milAdministrationsX) select {
 
 AFW_stockExcluded append (AFW_campaignWorld apply {_x # 3});
 
-diag_log format ["[AFW] Build AFW-R15 | campaign %1 | setup %2 | world %3 | hosted %4", A3A_saveTarget # 1, A3A_saveData get "startType", worldName, !isDedicated];
+diag_log format ["[AFW] Build AFW-R16 | campaign %1 | setup %2 | world %3 | hosted %4", A3A_saveTarget # 1, A3A_saveData get "startType", worldName, !isDedicated];
 diag_log format ["[AFW] %1 district. Anchors %2. Case %3 / %4. Yard %5 / %6 / %7. Active %8.",
     ["Restored", "Opened"] select _new, AFW_state get "anchors", AFW_state get "caseId", AFW_state get "dutyId",
     AFW_state get "yardId", AFW_state get "occupationId", AFW_state get "alliedId", AFW_state get "active"];

@@ -140,6 +140,12 @@ if ((_overdue # 1) isNotEqualTo []) then {
     private _r=_overdue # 1;
     _cue=[_r # 2,_r # 3,-1,0,[],"Nasua collection book",_r # 0,false];
 };
+private _road=call AFW_fnc_roadView;
+_view set ["roadDuty",_road];
+private _roadRoute=_road param [2,[]];
+if (_roadRoute isNotEqualTo []) then {
+    _cue=[_roadRoute # 2,_roadRoute # 3,-1,0,[],"Sela Manu",_roadRoute # 0,false];
+};
 _view set ["workCue",_cue];
 if (_view isEqualTo (missionNamespace getVariable ["AFW_lastView", createHashMap])) exitWith {};
 AFW_lastView = _view;
