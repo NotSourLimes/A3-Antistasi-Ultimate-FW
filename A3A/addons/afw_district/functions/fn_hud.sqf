@@ -11,7 +11,8 @@ private _cue = _view getOrDefault ["workCue",[]];
 private _field = _display displayCtrl 77410;
 if (isNull _field) then {
     _field = _display ctrlCreate ["RscStructuredText",77410];
-    _field ctrlSetPosition [safeZoneX + 0.741*safeZoneW,safeZoneY + 0.20*safeZoneH,0.247*safeZoneW,0.116*safeZoneH];
+    // Keep the field instruction beside the stock hint column and below the credit strip.
+    _field ctrlSetPosition [safeZoneX + 0.516*safeZoneW,safeZoneY + 0.088*safeZoneH,0.247*safeZoneW,0.116*safeZoneH];
     _field ctrlSetBackgroundColor [0.035,0.075,0.064,0.82]; _field ctrlCommit 0;
 };
 private _atBoard = !isNil "mapX" && {player distance2D mapX < 50};
