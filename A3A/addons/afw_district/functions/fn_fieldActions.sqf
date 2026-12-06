@@ -17,7 +17,8 @@ if (_action=="cameraPlace") exitWith {
 if (_action=="cameraRecover") exitWith {
     if !(_kit get "state" in ["deployed","broken"] && {_actor distance2D (_kit get "position")<5}) exitWith {"Approach the camera."};
     private _cam=AFW_shiftLocal getOrDefault ["camera",objNull];private _broken=_kit get "state"=="broken" || {!isNull _cam && {!alive _cam}};
-    if (!isNull _cam) then {deleteVehicle _cam};AFW_shiftLocal deleteAt "camera";
+    if (!isNull _cam) then {deleteVehicle _cam};
+    deleteVehicle (AFW_shiftLocal getOrDefault ["stand",objNull]);AFW_shiftLocal deleteAt "stand";AFW_shiftLocal deleteAt "camera";
     _kit set ["state",["carried","store"] select _broken];_kit set ["holder",[_uid,""] select _broken];
     ["Camera 01 recovered.","Damaged camera returned to the HQ equipment pool."] select _broken
 };
@@ -48,10 +49,10 @@ if (_action=="resolve-"+_id) exitWith {
     if (!alive _officer || {_actor distance _officer>9} || {!isNull objectParent _actor}) exitWith {"Speak to the duty officer on foot."};
     if !(_record get "case" in ["queued","assigned","desk"]) exitWith {"There is no open complaint here."};
     if ((_record get "position") distance2D (_record get "home")>20) exitWith {"The owner is waiting for the quad at its original stand."};
-    if (AFW_state get "dutyCase"=="LOAN-"+_id && {AFW_state get "duty" in ["outbound","delayed-outbound","attending"]}) then {AFW_state set ["duty","returning"];AFW_state set ["dutyMotion",[[],0]]};
+    if (AFW_state get "dutyCase"=="LOAN-"+(_record getOrDefault ["suffix",_id]) && {AFW_state get "duty" in ["outbound","delayed-outbound","attending"]}) then {AFW_state set ["duty","returning"];AFW_state set ["dutyMotion",[[],0]]};
     _record set ["case","closed"];_record set ["permit",""];
     private _quad=AFW_shiftLocal getOrDefault [_id,objNull];if (!isNull _quad) then {_quad setVariable ["ownerX","",true]};
-    ["loan-closed-"+_id,"La Rochelle station",_record get "home","Quad accounted for. The owner can lend it again."] call AFW_fnc_fieldIntel;
+    ["loan-closed-"+(_record getOrDefault ["suffix",_id]),"La Rochelle station",_record get "home","Quad accounted for. The owner can lend it again."] call AFW_fnc_fieldIntel;
     "The station has closed the enquiry."
 };
 ""

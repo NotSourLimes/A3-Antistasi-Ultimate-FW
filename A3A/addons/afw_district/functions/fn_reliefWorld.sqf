@@ -34,6 +34,12 @@ private _build=createHashMap;
         private _spawn=+_body;_spawn set [2,_pos getPos [9+_forEachIndex,90]];_build set [_id,_spawn];
     };
 } forEach ((keys _build) apply {[_x,_build get _x]});
+{
+    private _u=AFW_objects getOrDefault [_x,objNull];
+    if (!isNull _u && {_x in _build}) then {
+        AFW_objects deleteAt _x;AFW_reliefObjects set [_x,_u];AFW_reliefGroups set ["ally",group _u];
+    };
+} forEach (_s get "allies");
 private _new=(keys _build) select {!(_x in AFW_reliefObjects)};
 [createHashMapFromArray [["actors",_build]],true,AFW_reliefObjects,AFW_reliefGroups] call AFW_fnc_campaignActors;
 {
@@ -55,6 +61,7 @@ if (_phase=="outbound" && {!isNull _truck} && {isNull driver _truck} && {canMove
     if (_phase=="return") then {_goal=if (_x in (_s get "returning")) then {_s get "origin"} else {_dest}};
     if (_phase=="patrol") then {_goal=_s get "patrolStop"};
     if (_phase!="outbound" && {!isNull objectParent _unit}) then {unassignVehicle _unit;[_unit] orderGetIn false;moveOut _unit};
+    if (_ally && {_s getOrDefault ["watchReturning",false]}) then {_goal=(AFW_state get "anchors") get "refuge"};
     private _order=[_phase,_goal];
     if ((_unit getVariable ["AFW_shiftOrder",[]]) isNotEqualTo _order) then {
         _unit setVariable ["AFW_shiftOrder",_order];_unit doMove _goal;

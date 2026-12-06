@@ -22,10 +22,12 @@ if (count _sites<3) exitWith {};
         if (isNull _driver) then {_rec set ["last",""]};
         if (_driver in _visitors) then {
             private _uid=getPlayerUID _driver;if (_uid=="") then {_uid=netId _driver};
-            if (_uid!=(_rec get "last") && {_rec get "case"==""} && {_uid!=(_quad getVariable ["ownerX",""])} && {alive _owner} &&
+            if (_uid!=(_rec get "last") && {_rec get "case" in ["","closed"]} && {_uid!=(_quad getVariable ["ownerX",""])} && {alive _owner} &&
                 {lifeState _owner!="INCAPACITATED"} && {behaviour _owner!="COMBAT"} && {_owner distance2D _place<65}) then {
                 private _e=[true,_owner distance _driver,cos ((_owner getDir _driver)-getDir _owner),[_owner,"VIEW",_quad] checkVisibility [eyePos _owner,eyePos _driver],fog] call AFW_fnc_witnessEvidence;
                 if (_e!="") then {
+                    private _serial=(_rec getOrDefault ["serial",0])+1;_rec set ["serial",_serial];
+                    _rec set ["suffix",if (_serial==1) then {_id} else {_id+"-"+str _serial}];
                     _rec set ["case","witnessed"];_rec set ["evidence",_e];_rec set ["at",getPosATL _owner];_rec set ["time",+date];_rec set ["age",0];
                     _rec set ["subject",["",_uid] select (_e=="clear")];
                 };
@@ -40,10 +42,10 @@ if (count _sites<3) exitWith {};
         if (_rec get "age">=4) then {
             _rec set ["case","queued"];
             private _account=["Someone drove my quad away. I couldn't identify the driver.","I recognised the PMC driver taking my quad. Speak to the station before asking me for the keys."] select (_rec get "evidence"=="clear");
-            ["loan-"+_id,_name,_rec get "at",_account] call AFW_fnc_fieldIntel;
+            ["loan-"+(_rec get "suffix"),_name,_rec get "at",_account,_rec get "time"] call AFW_fnc_fieldIntel;
         };
     };
-    private _caseId="LOAN-"+_id;
+    private _caseId="LOAN-"+(_rec getOrDefault ["suffix",_id]);
     if (_status=="queued" && {AFW_state get "duty"=="station"} && {AFW_state get "active"!="momea"} && {count (["police"] call AFW_fnc_groupUnits)==2}) then {
         _rec set ["case","assigned"];_rec set ["age",0];
         AFW_state set ["civilEndpoint",+(_rec get "bay")];AFW_state set ["civilScene",+(_rec get "at")];
@@ -56,7 +58,7 @@ if (count _sites<3) exitWith {};
             if (AFW_state get "duty"=="attending" || {_age>=300}) then {
                 private _onsite=AFW_state get "duty"=="attending";
                 _rec set ["case","desk"];
-                ["loan-desk-"+_id,"La Rochelle station",_rec get "bay",["Crew delayed. Bring the quad back and speak to the station.","We reached the reported location. Return the quad and speak to the station."] select _onsite] call AFW_fnc_fieldIntel;
+                ["loan-desk-"+(_rec get "suffix"),"La Rochelle station",_rec get "bay",["Crew delayed. Bring the quad back and speak to the station.","We reached the reported location. Return the quad and speak to the station."] select _onsite] call AFW_fnc_fieldIntel;
                 AFW_state set ["duty","returning"];AFW_state set ["dutyMotion",[[],0]];
             };
         };
