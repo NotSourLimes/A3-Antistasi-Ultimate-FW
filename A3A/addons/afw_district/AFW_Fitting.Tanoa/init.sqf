@@ -13,17 +13,11 @@ clearWeaponCargo AFW_fittingCrate;
 clearMagazineCargo AFW_fittingCrate;
 clearBackpackCargo AFW_fittingCrate;
 AFW_fittingCrate addEventHandler ["ContainerOpened",{true}];
-private _person = player;
 ["restore"] call AFW_fnc_fittingDraft;
 {
     _x params ["_label","_command","_priority"];
     AFW_fittingCrate addAction [_label,{params ["","","","_command"];[_command] call AFW_fnc_fittingDraft},_command,_priority,true,true,"","_this == player",4];
-} forEach [["Build PMC loadout","open",8],["Save PMC loadout","save",7],["Restore saved PMC loadout","restore",5],["Inspect right hip","inspect",6]];
+} forEach [["Build PMC loadout","open",8],["Save PMC loadout","save",7],["Restore saved PMC loadout","restore",5]];
 player switchCamera "EXTERNAL";
 hint "HQ supply crate: Build PMC loadout opens the full arsenal. Close it to inspect the outfit, then choose Save PMC loadout at the crate.";
 diag_log text format ["[AFW FIT] Ready MP %1 server %2 interface %3 owner %4 · SSPCM patches %5",isMultiplayer,isServer,hasInterface,clientOwner,("toLower configName _x find 'sspcm' >= 0" configClasses (configFile >> "CfgPatches")) apply {configName _x}];
-while {alive _person} do {
-    [[_person]] call AFW_fnc_holster;
-    uiSleep 0.15;
-};
-[[]] call AFW_fnc_holster;

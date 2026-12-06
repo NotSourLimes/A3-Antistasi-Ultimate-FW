@@ -23,10 +23,6 @@ if (!hasInterface) exitWith {};
         endLoadingScreen;
         ["AFW_PresetMismatch",false] call BIS_fnc_endMission;
     };
-    [] spawn {while {missionNamespace getVariable ["AFW_DistrictPilot",false]} do {
-        [(allPlayers select {_x distance player < 110 && {side group _x == teamPlayer}})] call AFW_fnc_holster;
-        uiSleep 0.18;
-    }; [[]] call AFW_fnc_holster};
     systemChat localize "STR_AFW_R09_TITLE";
     systemChat localize "STR_AFW_R09_WELCOME";
     uiNamespace setVariable ["AFW_deskRead", 0];

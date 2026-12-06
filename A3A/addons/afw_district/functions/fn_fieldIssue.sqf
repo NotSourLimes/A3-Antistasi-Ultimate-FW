@@ -7,9 +7,9 @@ private _set = {
     if ([_root,_name] call _usable) then {_kit set [_index,_name]};
 };
 [3,"CfgWeapons","Project_BJC_blk_2"] call _set;
-[4,"CfgWeapons","LBT6094_v1"] call _set;
+[4,"CfgWeapons","JCA_V_CarrierRigKBT_01_combat_olive_F"] call _set;
+[5,"CfgWeapons","JCA_H_HelmetHBK_olive_F"] call _set;
 [5,"CfgWeapons","LKA_H_IHPS_oli"] call _set;
-[6,"CfgVehicles","WR_Belt_Bison_v1"] call _set;
 private _pair = {
     params ["_weapon","_mag"];
     ["CfgWeapons",_weapon] call _usable && {["CfgMagazines",_mag] call _usable} &&

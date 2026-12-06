@@ -75,28 +75,4 @@ switch (_command) do {
         hint format ["Saved %1\n%2 · %3\n%4",_name,[primaryWeapon player,"No rifle"] call _label,
             [(primaryWeaponItems player) param [2,""],"No optic"] call _label,[headgear player,"No helmet"] call _label];
     };
-    case "inspect": {
-        [] spawn {
-            if (missionNamespace getVariable ["AFW_inspecting",false]) exitWith {};
-            AFW_inspecting = true;
-            if (backpack player == "WR_Belt_Bison_v1") then {
-                systemChat "Bison fit check: LBT6094 MC carrier with the black JCA P320 or vanilla P07. Select your rifle to stow the pistol.";
-            };
-            private _camera = "camera" camCreate getPosATL player;
-            _camera cameraEffect ["internal","back"];
-            showCinemaBorder false;
-            {
-                private _focus = (player selectionPosition "pelvis") vectorAdd [0.16,-0.05,0];
-                _camera camSetPos (player modelToWorld (_focus vectorAdd _x));
-                _camera camSetTarget (player modelToWorld _focus);
-                _camera camSetFov 0.58;
-                _camera camCommit 0;
-                uiSleep 3;
-            } forEach [[1.05,0.02,0.02],[0.78,-0.8,0.17]];
-            _camera cameraEffect ["terminate","back"];
-            camDestroy _camera;
-            player switchCamera "EXTERNAL";
-            AFW_inspecting = false;
-        };
-    };
 };

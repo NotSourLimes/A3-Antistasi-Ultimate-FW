@@ -23,7 +23,6 @@ class CfgFunctions {
             class issueKit {};
             class fieldIssue {};
             class restoreIssue {};
-            class holster {};
             class fittingDraft {};
             class rhsReady {};
             class openLedger {};

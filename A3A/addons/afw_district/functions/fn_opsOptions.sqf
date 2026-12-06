@@ -57,7 +57,6 @@ if (_mode == "supplier") then {
             _names pushBack getText (configFile >> "CfgVehicles" >> (_kit # 6) >> "displayName");
             ["Reissue sponsor kit","reissue","hq","Free. " + (_names joinString ", ") + ". Retains your equipped pack and cargo."] call _add;
             ["Fit or remove field face covering","field facewear","hq","Appearance only. Store other glasses first."] call _add;
-            if (_kit # 6 == "WR_Belt_Bison_v1") then {["Change belt / assault pack","field pack","hq","Both use the backpack slot. Cargo must fit the new container."] call _add};
         };
     };
 };

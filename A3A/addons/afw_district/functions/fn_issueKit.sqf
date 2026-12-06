@@ -11,17 +11,6 @@ if (_reason == "field facewear") exitWith {
         if (goggles _unit == "") then {_unit addGoggles _face} else {systemChat "Store your current glasses first."};
     }; true
 };
-if (_reason == "field pack") exitWith {
-    private _old = getUnitLoadout _unit;
-    private _target = [_kit # 6,"B_AssaultPack_rgr"] select (backpack _unit == _kit # 6);
-    if !(backpack _unit in ["","WR_Belt_Bison_v1","B_AssaultPack_rgr"]) exitWith {systemChat "Store your assigned pack before changing it.";false};
-    if (!isNull (backpackContainer _unit) && {loadAbs (backpackContainer _unit) > getNumber (configFile >> "CfgVehicles" >> _target >> "maximumLoad")}) exitWith {systemChat "Transfer some cargo first. It will not fit.";false};
-    private _next = _old call AFW_fnc_cloneSave;
-    private _cargo = (_old # 5) param [1,[]];
-    _next set [5,[_target,_cargo]]; _unit setUnitLoadout _next;
-    if (((getUnitLoadout _unit) # 5) isNotEqualTo (_next # 5)) exitWith {_unit setUnitLoadout _old;systemChat "Pack change cancelled. Your cargo was retained.";false};
-    true
-};
 private _rhsMissing = missionNamespace getVariable ["AFW_equipmentId","vanilla"] == "rhsusaf" && {!(call AFW_fnc_rhsReady)};
 if (_reason == "saved loadout" && {!_rhsMissing}) exitWith {
     private _resolved = [_saved,_issue] call AFW_fnc_restoreIssue;

@@ -5,7 +5,8 @@ private _kit = _issue # 0;
 private _forcedMags = createHashMap;
 private _pairs = [
     ["Project_BJC_blk_2","CfgWeapons",_kit # 3],["LBT6094_v1","CfgWeapons",_kit # 4],
-    ["LKA_H_IHPS_oli","CfgWeapons",_kit # 5],["WR_Belt_Bison_v1","CfgVehicles",_kit # 6],
+    ["LKA_H_IHPS_oli","CfgWeapons",_kit # 5],["WR_Belt_Bison_v1","CfgVehicles","B_Bergen_oli_F"],
+    ["JCA_V_CarrierRigKBT_01_combat_olive_F","CfgWeapons",_kit # 4],["JCA_H_HelmetHBK_olive_F","CfgWeapons",_kit # 5],
     ["JCA_optic_MRO_black","CfgWeapons",_kit # 2],["Police_uniform_Officer2","CfgWeapons",_issue # 2]
 ];
 private _replace = {

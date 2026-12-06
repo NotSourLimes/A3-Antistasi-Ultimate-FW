@@ -82,7 +82,7 @@ if (_id == "hq") exitWith {
             systemChat "Coalition district desk. Approach the liaison and use Speak to district liaison.";
         };
     };
-    if (_operation in ["reissue","field facewear","field pack"]) exitWith {
+    if (_operation in ["reissue","field facewear"]) exitWith {
         private _reason = if (_operation == "reissue") then {"HQ reissue"} else {_operation};
         if (_listenHost) then {
             [_actor, _reason] call AFW_fnc_issueKit;
