@@ -81,7 +81,7 @@ if (_phase=="outbound") then {
         _s set ["position",+_pos];{(_members get _x) set [2,+_pos]} forEach (_s get "seated");
     };
     if (_before distance2D _pos>1) then {
-        [_before,_pos,"lr17-passage","transport vehicle"] call AFW_fnc_freeWorld;
+        [_before,_pos,"lr17-passage","transport vehicle",AFW_shiftLocal getOrDefault ["truck",objNull]] call AFW_fnc_freeWorld;
         _s set ["lastSample",+_pos];
     } else {if !("lastSample" in _s) then {_s set ["lastSample",+_pos]}};
     if (_pos distance2D _dest>=60 && {_pos distance2D _dest<=125}) then {_s set ["approach",+_pos]};
