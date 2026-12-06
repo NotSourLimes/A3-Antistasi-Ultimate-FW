@@ -1,6 +1,15 @@
 params ["_action","_actor",["_target",objNull]];
 if (!isServer || {isRemoteExecuted} || {!alive _actor}) exitWith {""};
 private _uid=getPlayerUID _actor;if (_uid=="") then {_uid=netId _actor};
+if (_action find "balloon"==0) exitWith {[_action,_actor] call AFW_fnc_balloonDuty};
+if (_action find "share/"==0) exitWith {
+    private _key=_action select [6];private _report=(AFW_state get "fieldReports") getOrDefault [_key,[]];
+    if (_key find "duty-car">=0 || {_report isEqualTo []} || {!(_report # 0 in ["PMC map note","PMC eyewitness","Tethered balloon 01","Field camera 01","Roadside resident"])}) exitWith {"That entry cannot be shared with Harbour Watch."};
+    private _inbox=AFW_state get "watchInbox";
+    if (_key in _inbox) exitWith {"Harbour Watch already has that entry."};
+    _inbox set [_key,[+_report,AFW_state get "fieldClock",false,+date]];
+    "Sent to Harbour Watch. Their next radio check will carry their reply."
+};
 private _kit=AFW_state get "fieldKit";
 if (_action=="cameraIssue") exitWith {
     if (_actor distance mapX>7 || {_kit get "state"!="store"}) exitWith {"Check the field camera sign-out at HQ."};
@@ -24,13 +33,13 @@ if (_action=="cameraRecover") exitWith {
 };
 if (_action=="note") exitWith {
     if !(_target isEqualType [] && {count _target in [2,3]} && {_target findIf {!(_x isEqualType 0 && {finite _x})}<0} && {_target # 0>0 && {_target # 1>0 && {_target # 0<worldSize && {_target # 1<worldSize}}}}) exitWith {"Choose a place on the Tanoa map."};
-    (AFW_state get "fieldReports") set ["hypothesis-"+_uid,["PMC map note",+date,mapGridPosition _target,"Possible next stop. Player hypothesis.",[_target # 0,_target # 1,0]]];
+    (AFW_state get "fieldReports") set [format ["hypothesis-%1-%2",_uid,AFW_state get "fieldClock"],["PMC map note",+date,mapGridPosition _target,"Possible next stop. Player hypothesis.",[_target # 0,_target # 1,0]]];
     "Hypothesis marked. The original observations remain in the tablet."
 };
 if (_action=="convoySight") exitWith {
     private _truck=AFW_shiftLocal getOrDefault ["truck",objNull];
     if (isNull _truck || {!alive _truck} || {_actor distance2D _truck>155} || {fog>0.65} || {([_actor,"VIEW",_truck] checkVisibility [eyePos _actor,aimPos _truck])<0.4}) exitWith {"Get a clear view of the transport first."};
-    ["relief-eyes","PMC eyewitness",getPosATL _truck,"An occupation transport is here. Its orders are unknown."] call AFW_fnc_fieldIntel;
+    [if ((AFW_state get "shift") getOrDefault ["serial",1]==1) then {"relief-eyes"} else {"eyes-"+((AFW_state get "shift") get "ticket")},"PMC eyewitness",getPosATL _truck,"An occupation transport is here. Its orders are unknown."] call AFW_fnc_fieldIntel;
     "Sighting filed."
 };
 private _id=(_action splitString "-") param [1,""];

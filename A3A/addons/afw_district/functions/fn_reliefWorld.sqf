@@ -10,6 +10,7 @@ private _nearTruck=[_pos,[370,550] select (!isNull _truck)] call _within;
 if (!_nearTruck && {!isNull _truck} && {crew _truck findIf {isPlayer _x}<0}) then {
     call AFW_fnc_fieldSnapshot;
     {private _u=AFW_reliefObjects getOrDefault [_x,objNull];if (!isNull _u && {objectParent _u==_truck}) then {deleteVehicle _u;AFW_reliefObjects deleteAt _x}} forEach (_s get "enemy");
+    _s deleteAt "freightPath";AFW_shiftLocal deleteAt "freightSearch";
     deleteVehicle _truck;AFW_shiftLocal deleteAt "truck";_truck=objNull;
 };
 if (_nearTruck && {isNull _truck}) then {
@@ -65,6 +66,9 @@ if (_phase=="outbound" && {!isNull _truck} && {isNull driver _truck} && {canMove
     private _order=[_phase,_goal];
     if ((_unit getVariable ["AFW_shiftOrder",[]]) isNotEqualTo _order) then {
         _unit setVariable ["AFW_shiftOrder",_order];_unit doMove _goal;
+        if (_phase=="outbound" && {!isNull _truck} && {driver _truck==_unit}) then {
+            (group _unit) selectLeader _unit;_truck limitSpeed 40;_truck forceFollowRoad true;_unit doMove _goal;
+        };
         if (_unit==leader group _unit) then {(group _unit) move _goal};
     };
 } forEach AFW_reliefObjects;
