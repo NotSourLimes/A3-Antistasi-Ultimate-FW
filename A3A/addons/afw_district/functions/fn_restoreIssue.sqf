@@ -2,20 +2,23 @@
 params ["_saved","_issue"];
 private _result = _saved call AFW_fnc_cloneSave;
 private _kit = _issue # 0;
+private _forcedMags = createHashMap;
 private _pairs = [
     ["Project_BJC_blk_2","CfgWeapons",_kit # 3],["LBT6094_v1","CfgWeapons",_kit # 4],
     ["LKA_H_IHPS_oli","CfgWeapons",_kit # 5],["WR_Belt_Bison_v1","CfgVehicles",_kit # 6],
     ["JCA_optic_MRO_black","CfgWeapons",_kit # 2],["Police_uniform_Officer2","CfgWeapons",_issue # 2]
 ];
 private _replace = {
-    params ["_class"]; private _i = _pairs findIf {toLower (_x # 0) == toLower _class && {!isClass (configFile >> (_x # 1) >> _class)}};
+    params ["_class"]; if (_class in _forcedMags) exitWith {_forcedMags get _class};
+    private _i = _pairs findIf {toLower (_x # 0) == toLower _class && {!isClass (configFile >> (_x # 1) >> _class)}};
     if (_i < 0) exitWith {_class}; (_pairs # _i) # 2
 };
 {
     _x params ["_slot","_original","_mag","_fallback","_newMag"];
     private _weapon = _result # _slot;
-    if (_weapon isNotEqualTo [] && {toLower (_weapon # 0) == toLower _original} && {!isClass (configFile >> "CfgWeapons" >> _original)}) then {
+    if (_weapon isNotEqualTo [] && {toLower (_weapon # 0) == toLower _original} && {toLower _original != toLower _fallback} && {(!isClass (configFile >> "CfgWeapons" >> _original)) || {!isClass (configFile >> "CfgMagazines" >> _mag)} || {!(toLower _mag in ((compatibleMagazines _original) apply {toLower _x}))}}) then {
         _weapon set [0,_fallback];
+        _forcedMags set [_mag,_newMag];
         {private _item = _weapon # _x; if (_item != "" && {!(_item in compatibleItems _fallback)}) then {_weapon set [_x,""]}} forEach [1,2,3,6];
         private _loaded = _weapon # 4;
         if (_loaded isNotEqualTo []) then {_weapon set [4,[_newMag,(_loaded # 1) min getNumber(configFile >> "CfgMagazines" >> _newMag >> "count")]]};

@@ -60,6 +60,7 @@ private _restoredOfficers = [];
         if (_role == "vehicle") then {
             private _placement = if (_replacement && {!_pending}) then {"NONE"} else {"CAN_COLLIDE"};
             _actor = createVehicle [_class, _pos, [], 0, _placement];
+            if (_id == AFW_profile get "carId") then {_actor setPlateNumber _id};
         } else {
             private _group = AFW_groups getOrDefault [_role, grpNull];
             if (isNull _group) then {

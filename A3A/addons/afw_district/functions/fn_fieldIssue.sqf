@@ -18,7 +18,7 @@ private _pair = {
 if (["JCA_arifle_M4A1_black_F","JCA_30Rnd_556x45_PMAG"] call _pair) then {
     _kit set [0,"JCA_arifle_M4A1_black_F"]; _kit set [1,"JCA_30Rnd_556x45_PMAG"];
     private _optic = "JCA_optic_MRO_black";
-    _kit set [2,if (_optic in compatibleItems (_kit # 0)) then {_optic} else {""}];
+    _kit set [2,if (["CfgWeapons",_optic] call _usable && {_optic in compatibleItems (_kit # 0)}) then {_optic} else {""}];
 };
 if (missionNamespace getVariable ["AFW_equipmentId","vanilla"] == "rhsusaf" && {call AFW_fnc_rhsReady}) then {
     private _rhs = _p get "equipmentPacks" get "rhsusaf" get "riflePackage";

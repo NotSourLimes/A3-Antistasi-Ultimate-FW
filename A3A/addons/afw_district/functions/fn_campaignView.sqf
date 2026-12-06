@@ -131,8 +131,8 @@ if (_idle) then {
 };
 if (_idle && {!(_campaign get "practice")} && {_campaign get "review" == 0} &&
     {A3A_saveData getOrDefault ["startType",""] == "new"} &&
-    {A3A_saveData getOrDefault ["name",""] in ["AFW Release 5 Exercise","AFW Release 6 Exercise","AFW Last Post"]}) then {
-    if (A3A_saveData get "name" == "AFW Last Post") then {
+    {A3A_saveData getOrDefault ["name",""] in ["AFW Release 5 Exercise","AFW Release 6 Exercise","AFW Last Post","AFW Field Issue"]}) then {
+    if (A3A_saveData get "name" in ["AFW Last Post","AFW Field Issue"]) then {
         _actions pushBack ["Stage The Last Shift at Ouméré","lastShift",_board,7,true,"Disposable exercise. Escort the pump crew, then visit the eastern post to see who takes the keys."];
     } else {
     if (A3A_saveData get "name" == "AFW Release 5 Exercise") then {
