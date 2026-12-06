@@ -54,6 +54,7 @@ if (((AFW_state get "serviceRun") getOrDefault ["incident",""]) != "responding" 
                 private _scene = if (AFW_state get "dutyCase" == (AFW_profile get "serviceCaseId")) then {
                     ((AFW_state get "streetSites") # 2) # 2
                 } else { _anchors get "momea" };
+                if ((AFW_state get "dutyCase") find "LOAN-"==0) then {_scene=AFW_state get "civilScene"};
                 _investigator doMove _scene;
                 ["interview-order", format ["driver %1 | investigator %2 | seated %3",
                     _driver getVariable "AFW_actorId", _investigator getVariable "AFW_actorId", objectParent _investigator == _car]] call AFW_fnc_logDuty;
@@ -85,6 +86,7 @@ if (((AFW_state get "serviceRun") getOrDefault ["incident",""]) != "responding" 
             _driver enableAI "PATH";
             if (locked _car < 2) then { _car lock 2 };
             private _endpoint = _anchors get (["station", "enquiryRoad"] select _outbound);
+        if (_outbound && {(AFW_state get "dutyCase") find "LOAN-"==0}) then {_endpoint=AFW_state get "civilEndpoint"};
             ["police", _routeKey, _endpoint, "MOVE", 12] call _issue;
         };
     };

@@ -6,7 +6,7 @@ if (count _p==0) exitWith {};
 private _road=AFW_state get "roadDuty";
 private _district=((AFW_state get "campaign") get "districts") get "north";
 if (count _road==0) then {
-    if (_district get "status"!="operating" || {_p get "choice"!=""}) exitWith {};
+    if (_district get "status"!="operating") exitWith {};
     private _site=AFW_priorityRoadStops getOrDefault [AFW_profile get "roadDutyStop",[]];
     if (_site isEqualTo [] || {surfaceIsWater _site}) exitWith {};
     private _op=createHashMapFromArray [["id","NAS-ROAD-01"],["district","north"],["enemyDuty","post"],["enemy",[]],["actors",createHashMap]];
@@ -24,9 +24,9 @@ if (count _road==0 || {_road getOrDefault ["released",false]}) exitWith {};
 private _site=_road get "site";
 private _near=_players findIf {_x distance2D _site<240}>=0;
 private _handed=_district get "status"!="operating";
-private _otherRun=_p get "choice"!="" && {_p get "destination"!="yard" || {_p get "yard"=="received"}};
+
 private _held=_road get "control"=="held";
-if (_held && {_near} && {!_handed && {!_otherRun}}) then {
+if (_held && {_near} && {!_handed}) then {
     [_road,true,AFW_roadObjects,AFW_roadGroups] call AFW_fnc_campaignActors;
 };
 [_road,false,AFW_roadObjects,AFW_roadGroups] call AFW_fnc_campaignActors;
@@ -34,16 +34,16 @@ private _states=values (_road get "actors");
 private _effective=_states select {_x # 5 && {_x # 4<0.85}};
 private _grp=AFW_roadGroups getOrDefault ["enemy",grpNull];
 private _postPos=(AFW_campaignWorld # 0) # 4;
-if ((_handed || {_otherRun} || {count _effective<2} || {!_held}) && {!isNull _grp} && {local _grp} && {!(_grp getVariable ["AFW_returning",false])}) then {
+if ((_handed || {count _effective<2} || {!_held}) && {!isNull _grp} && {local _grp} && {!(_grp getVariable ["AFW_returning",false])}) then {
     _grp setVariable ["AFW_returning",true];
     _grp move _postPos;
 };
 if (_held) then {
     private _present=_effective findIf {(_x # 2) distance2D _site<60}>=0;
-    if (_handed || {_otherRun} || {!_present}) then {
-        private _control=if (_otherRun && {!_handed}) then {"stood down"} else {"open"};
+    if (_handed || {!_present}) then {
+        private _control="open";
         private _line=if (_handed) then {"The district post has recalled its detail. The workshop approach is released."} else {
-            if (_otherRun) then {"The workshop no longer needs this trip. The detail was recalled."} else {"Nasua workshop: The road detail has left the turning. Sela can release the booked spares run when her crew is free."}
+            "Nasua workshop: The detail left the turning. The approach is open."
         };
         _road set ["control",_control];
         (_road get "reports") pushBack _line;

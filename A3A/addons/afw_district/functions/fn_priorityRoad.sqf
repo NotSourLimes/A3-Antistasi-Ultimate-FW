@@ -1,9 +1,9 @@
 // Walk the native road graph in bounded batches. The stored route contains positions only.
-params ["_run","_position","_destination"];
+params ["_run","_position","_destination",["_cache",AFW_serviceObjects]];
 if (!isServer || {isRemoteExecuted}) exitWith {_position};
 private _path=_run getOrDefault ["freightPath",[]];
 if (_path isEqualTo []) then {
-    private _search=AFW_serviceObjects getOrDefault ["freightSearch",createHashMap];
+    private _search=_cache getOrDefault ["freightSearch",createHashMap];
     if (count _search==0) then {
         private _nearest={params ["_pos"]; private _roads=_pos nearRoads 300;private _best=objNull;
             {if (roadsConnectedTo _x isNotEqualTo [] && {isNull _best || {_x distance2D _pos<_best distance2D _pos}}) then {_best=_x}} forEach _roads; _best};
@@ -11,7 +11,7 @@ if (_path isEqualTo []) then {
         private _last=[_destination] call _nearest;
         if (!isNull _first && {!isNull _last}) then {
             _search=createHashMapFromArray [["queue",[_first]],["head",0],["parents",createHashMapFromArray [[str getPosWorld _first,objNull]]],["end",_last]];
-            AFW_serviceObjects set ["freightSearch",_search];
+            _cache set ["freightSearch",_search];
         };
     };
     if (count _search==0) exitWith {_run set ["freightRouteFailed",true];_run set ["freightReason","no connected road at the planned stop"]};
@@ -26,7 +26,7 @@ if (_path isEqualTo []) then {
             while {!isNull _node} do {_path pushBack (getPosATL _node);_node=_parents get (str getPosWorld _node)};
             reverse _path;
             _run set ["freightPath",_path];
-            AFW_serviceObjects deleteAt "freightSearch";
+            _cache deleteAt "freightSearch";
         };
         {private _key=str getPosWorld _x;if !(_key in _parents) then {_parents set [_key,_node];_queue pushBack _x}} forEach ((roadsConnectedTo [_node,true]) select {!((getRoadInfo _x) param [2,false])});
     };

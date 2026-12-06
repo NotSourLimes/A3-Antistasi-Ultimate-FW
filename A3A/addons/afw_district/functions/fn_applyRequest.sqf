@@ -19,6 +19,10 @@ if (_id == "overdue") exitWith {
     if (_reply!="") then {_reply remoteExecCall ["systemChat",_sender]};
     call AFW_fnc_publish;
 };
+if (_id=="freeField") exitWith {
+    private _reply=[_operation,_actor,_target] call AFW_fnc_fieldActions;
+    if (_reply!="") then {_reply remoteExecCall ["systemChat",_sender]};call AFW_fnc_publish;
+};
 if (_id == "roadDuty") exitWith {
     private _reply=[_operation,_actor] call AFW_fnc_roadRequest;
     if (_reply!="") then {_reply remoteExecCall ["systemChat",_sender]};

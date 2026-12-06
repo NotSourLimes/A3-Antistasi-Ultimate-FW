@@ -11,6 +11,16 @@ if (!(_row in _available)) exitWith {
     [uiNamespace getVariable ["AFW_opsMode","operations"]] call AFW_fnc_opsMenu;
 };
 closeDialog 0;
+if (_id=="fieldMap") exitWith {
+    openMap true;systemChat "Click the suspected destination. This is a PMC hypothesis.";
+    if (!isNil "AFW_noteMap") then {removeMissionEventHandler ["MapSingleClick",AFW_noteMap]};
+    AFW_noteMap=addMissionEventHandler ["MapSingleClick",{
+        params ["","_pos"];removeMissionEventHandler ["MapSingleClick",_thisEventHandler];AFW_noteMap=nil;
+        if (isServer) then {[player,"note","freeField",clientOwner,_pos] call AFW_fnc_applyRequest} else {[player,"note","freeField",_pos] remoteExecCall ["AFW_fnc_request",2]};
+        openMap false;
+    }];
+    [] spawn {waitUntil {uiSleep 0.2;!visibleMap};if (!isNil "AFW_noteMap") then {removeMissionEventHandler ["MapSingleClick",AFW_noteMap];AFW_noteMap=nil}};
+};
 if (_id=="tablet") exitWith {["tablet"] call AFW_fnc_opsMenu};
 if (_id == "localMap") exitWith {[(AFW_board # 1) get (["delivery","momeaArea"] select (_operation == "road"))] call AFW_fnc_locate};
 if (_id == "supplierUI") exitWith {[_operation] spawn AFW_fnc_supplierView};

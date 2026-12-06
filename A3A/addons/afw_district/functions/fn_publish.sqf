@@ -146,6 +146,11 @@ private _roadRoute=_road param [2,[]];
 if (_roadRoute isNotEqualTo []) then {
     _cue=[_roadRoute # 2,_roadRoute # 3,-1,0,[],"Sela Manu",_roadRoute # 0,false];
 };
+private _kit=AFW_state get "fieldKit";
+_view set ["camera",[_kit get "state",_kit get "holder",+(_kit get "position")]];
+private _notes=AFW_state get "fieldReports";private _keys=keys _notes;_keys sort true;
+_view set ["fieldReports",_keys apply {+(_notes get _x)}];
+_view set ["deskCount",(_view get "deskCount")+count _notes];
 _view set ["workCue",_cue];
 if (_view isEqualTo (missionNamespace getVariable ["AFW_lastView", createHashMap])) exitWith {};
 AFW_lastView = _view;
