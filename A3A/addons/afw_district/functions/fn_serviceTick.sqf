@@ -21,6 +21,11 @@ if (count _run == 0) then {
     _run = createHashMapFromArray [["phase","scheduled"],["clock",0],["position",+_road],["vehicleDamage",0],
         ["direction",0],["fuel",1],["crew",_crew],["reported",false],["note","Momea workshop dispatcher: An occupation service truck is due at the village road. We do not know whether it will reach the post."],
         ["priority",""],["assignment",""],["assignmentTicks",0],["witness",""],["receiverReport",""]];
+    // Carry the very same van and its route forward when the occupation work order opens later.
+    private _priorities=AFW_state getOrDefault ["priorities",createHashMap];
+    private _pool=_priorities getOrDefault ["motorPool",createHashMap];
+    {if (_x!="assignment") then {_run set [_x,_y]}} forEach _pool;
+    _priorities deleteAt "motorPool";
     AFW_state set ["serviceRun",_run];
 };
 if (count _run == 0) exitWith {};

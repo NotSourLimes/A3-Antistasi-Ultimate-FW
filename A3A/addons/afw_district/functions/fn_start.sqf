@@ -144,7 +144,25 @@ _record getOrDefault ["resistanceFund",0,true];
 _record getOrDefault ["resistanceLedger",createHashMap,true];
 _record getOrDefault ["serviceRun",createHashMap,true];
 AFW_prioritySites = [AFW_profile getOrDefault ["priorityStops",createHashMap],_record get "anchors",AFW_profile get "campaignDistricts"] call AFW_fnc_prioritySites;
-_record getOrDefault ["priorities",createHashMap,true];
+// Vans unload on the connected road at each service. Couriers use the actual field sites.
+AFW_priorityRoadStops = createHashMap;
+if (count AFW_prioritySites == 4) then {
+    {
+        _x params ["_district","_anchor"];
+        private _point = AFW_prioritySites get _anchor;
+        private _nearest = objNull;
+        {
+            if (roadsConnectedTo _x isNotEqualTo [] && {isNull _nearest || {_x distance2D _point < _nearest distance2D _point}}) then {_nearest = _x};
+        } forEach (_point nearRoads 300);
+        if (!isNull _nearest) then {AFW_priorityRoadStops set [_district,getPosATL _nearest]};
+    } forEach (AFW_profile get "motorStops");
+};
+private _dispatchBook=_record getOrDefault ["priorities",createHashMap,true];
+if (_dispatchBook getOrDefault ["choice",""]!="") then {
+    diag_log format ["[AFW] Restored district dispatch | choice %1 | motor %2 to %3 | field %4, %5 | workshop %6 | clinic %7",
+        _dispatchBook get "choice",_dispatchBook get "motor",_dispatchBook get "destination",_dispatchBook get "field",
+        _dispatchBook get "leg",_dispatchBook get "yard",_dispatchBook get "clinic"];
+};
 AFW_serviceObjects = createHashMap;
 AFW_state = _record;
 AFW_loaded = nil;

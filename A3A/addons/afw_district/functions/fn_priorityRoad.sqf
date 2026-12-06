@@ -5,8 +5,8 @@ private _path=_run getOrDefault ["freightPath",[]];
 if (_path isEqualTo []) then {
     private _search=AFW_serviceObjects getOrDefault ["freightSearch",createHashMap];
     if (count _search==0) then {
-        private _nearest={params ["_pos"]; private _roads=_pos nearRoads 180;private _best=objNull;
-            {if (isNull _best || {_x distance2D _pos<_best distance2D _pos}) then {_best=_x}} forEach _roads; _best};
+        private _nearest={params ["_pos"]; private _roads=_pos nearRoads 300;private _best=objNull;
+            {if (roadsConnectedTo _x isNotEqualTo [] && {isNull _best || {_x distance2D _pos<_best distance2D _pos}}) then {_best=_x}} forEach _roads; _best};
         private _first=[_position] call _nearest;
         private _last=[_destination] call _nearest;
         if (!isNull _first && {!isNull _last}) then {

@@ -5,6 +5,8 @@ private _p=AFW_state get "priorities";
 if (count _p == 0) exitWith {"The motor pool has not opened its dispatch book yet."};
 private _hq=!isNull _actor && {isNull objectParent _actor} && {_actor distance mapX <= 7};
 private _choice=_p get "choice";
+private _busy=AFW_state get "active" != "" || {count ((AFW_state get "campaign") get "active")>0};
+if (_busy && {_action in ["clinic","yard","reliefYard","reliefClinic"]}) exitWith {"Finish your current field job before taking another load."};
 if (_action == "stage") exitWith {
     if (_solo && {_hq} && {_choice == ""}) then {_p set ["wait",0]};
     "Open Field contracts and choose which district to cover. Staging reserves nothing."
@@ -19,10 +21,11 @@ if (_action in ["yard","clinic","pass","auto"]) exitWith {
         default {if ((((_campaign get "closed") getOrDefault ["east-depot",[]]) param [3,""]) == "operating") then {"clinic"} else {"yard"}};
     };
     private _armed=false;
-    if (_action=="yard" && {AFW_state get "active"=="nasua"}) then {_armed=true};
+    
     if (_action=="yard" && {AFW_state get "nasua"=="offered"} && {((_campaign get "districts") get "north") get "status"=="operating"}) then {
         _armed=["nasua"] call AFW_fnc_acceptJob;
     };
+    if (_action=="yard" && {AFW_state get "nasua"=="offered"} && {((_campaign get "districts") get "north") get "status"=="operating"} && {!_armed}) exitWith {"Harbour Watch is committed. Choose the clinic run or leave the decision to Sela."};
     _p set ["choice",_action];
     _p set ["destination",_assigned];
     _p set ["motor","queued"];
@@ -30,6 +33,7 @@ if (_action in ["yard","clinic","pass","auto"]) exitWith {
     _p set ["leg",if (_armed) then {"defence"} else {"collect"}];
     private _message=if (_assigned=="yard") then {"Workshop spares take the van. The eastern clinic still needs its reserve fuel."} else {"Clinic fuel takes the van. Nasua still needs its service offroad released."};
     _p set ["dispatchNote",format ["%1 · Sela Manu: %2 Lantern Liaison can leave when its current duty ends.",[daytime,"HH:MM"] call BIS_fnc_timeToString,_message]];
+    diag_log format ["[AFW] District dispatch | choice %1 | Lantern to %2 | PMC %3 | field phase %4",_action,_assigned,_p get "field",_p get "leg"];
     _p get "dispatchNote"
 };
 if (_action in ["reliefYard","reliefClinic"]) exitWith {
@@ -37,13 +41,14 @@ if (_action in ["reliefYard","reliefClinic"]) exitWith {
     if (!_hq || {_choice==""} || {_p get "field" != ""} || {(_p get _district) in ["received","used"]} ||
         {_district==_p get "destination" && {_p get "motor" in ["queued","travelling"]}}) exitWith {"That load is already covered."};
     _p set ["field",_district]; _p set ["leg","collect"];
+    diag_log format ["[AFW] District reserve recovery | destination %1",_district];
     "Reserve collection assigned. Follow the known pickup on your field tablet."
 };
 if (_action=="observe") exitWith {
     if (isNull _actor || {_actor distance2D (AFW_prioritySites get "clinic")>12}) exitWith {"Read the receiving book at the Ouméré roadside clinic."};
     private _stock=switch (_p get "clinic") do {case "received":{"One reserve drum is at the bay."};case "used":{"The reserve drum has been issued."};default {"The reserve space is empty. The load has not arrived."}};
     private _line=format ["%1 · PMC inspection, Ouméré clinic: %2",[daytime,"HH:MM"] call BIS_fnc_timeToString,_stock];
-    _p set ["inspection",_line]; _line
+    _p set ["inspection",_line]; diag_log format ["[AFW] District observation | %1",_line]; _line
 };
 if (_action=="refill") exitWith {
     private _vehicle=vehicle _actor;
@@ -52,6 +57,7 @@ if (_action=="refill") exitWith {
     _p set ["clinic","used"];
     if (local _vehicle) then {_vehicle setFuel 1} else {[_vehicle] remoteExecCall ["AFW_fnc_clinicRefill",owner _vehicle]};
     _p set ["clinicNote","Clinic attendant: The reserve fuel was issued to a vehicle at the roadside bay."];
+    diag_log format ["[AFW] District reserve issued | clinic | vehicle %1",typeOf _vehicle];
     _p get "clinicNote"
 };
 private _field=_p get "field";
@@ -65,6 +71,7 @@ if (_action=="collect" && {_leg=="collect"}) exitWith {
     private _pos=_p getOrDefault ["packagePos",_source];
     if (_actor distance2D _pos>8) exitWith {"Move up to the marked reserve load."};
     _p set ["holder",_uid]; _p set ["packagePos",getPosATL _actor]; _p set ["leg","carry"];
+    diag_log format ["[AFW] District load collected | %1 | ATL %2",_field,_p get "packagePos"];
     "Load collected. Take it to the marked receiving bay."
 };
 if (_action=="deliver" && {_leg=="carry"} && {_uid==_p get "holder"}) exitWith {
@@ -73,6 +80,7 @@ if (_action=="deliver" && {_leg=="carry"} && {_uid==_p get "holder"}) exitWith {
     _p deleteAt "holder"; _p deleteAt "packagePos";
     _p set ["fieldNote",format ["%1 · PMC, %2: %3 handed over at the marked bay.",[daytime,"HH:MM"] call BIS_fnc_timeToString,
         ["Nasua refuge","Ouméré roadside clinic"] select (_field=="clinic"),["Workshop spares","Reserve fuel"] select (_field=="clinic")]];
+    diag_log format ["[AFW] District handover | %1 received | ATL %2",_field,getPosATL _actor];
     _p get "fieldNote"
 };
 "Check the dispatch book for the active load."

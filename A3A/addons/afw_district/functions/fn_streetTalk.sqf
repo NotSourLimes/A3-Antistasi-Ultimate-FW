@@ -15,7 +15,9 @@ private _momea = (AFW_state get "momeaReceipt") param [1, ""];
 private _known = _momea == "cleared";
 private _p=AFW_state get "priorities";
 if (_operation=="bookings" && {_p getOrDefault ["choice",""]!=""}) exitWith {
-    private _line=if (_momea in ["danger","interrupted"] || {(AFW_state get "serviceRun") getOrDefault ["shopWithdrawn",false]}) then {
+    private _motorPool=AFW_state get "serviceRun";
+    if (count _motorPool==0) then {_motorPool=_p getOrDefault ["motorPool",createHashMap]};
+    private _line=if (_momea in ["danger","interrupted"] || {_motorPool getOrDefault ["shopWithdrawn",false]}) then {
         if (AFW_state get "duty"!="station" || {count (["police"] call AFW_fnc_groupUnits)!=2} || {!canMove (AFW_objects getOrDefault [AFW_profile get "carId",objNull])}) then {"I asked for advice. The station says its pair is committed. Ask the receiving bay."}
         else {"I will not vouch for that van. Check the receiving bay yourself."}
     } else {

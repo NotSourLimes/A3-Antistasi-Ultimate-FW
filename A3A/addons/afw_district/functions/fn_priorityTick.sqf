@@ -18,10 +18,12 @@ private _dest=_p get "destination";
 if (_p get "motor"=="queued") then {
     if (_team # 0=="" && {_team # 2==""} && {AFW_state get "districtTurn" isEqualTo []}) then {
         _team set [2,"district-freight"]; _p set ["motor","travelling"];
+        diag_log format ["[AFW] District reservation | Lantern Liaison | LR CL01 | %1",_dest];
         _p set ["dispatchNote",format ["%1 · Sela Manu: Koa and I have LR CL01 for %2. We are free when the load is signed in.",[daytime,"HH:MM"] call BIS_fnc_timeToString,["Nasua workshop spares","Ouméré clinic fuel"] select (_dest=="clinic")]];
     } else {
         if ((_p getOrDefault ["busyTicks",0])>=60) then {
             _p set ["motor","interrupted"];
+            diag_log format ["[AFW] District reservation delayed | %1 | existing ticket %2",_dest,_team # 2];
             _p set ["dispatchNote","Sela Manu: Our existing duty still needs us. The reserve load is available to the PMC at HQ."];
         } else {_p set ["busyTicks",(_p getOrDefault ["busyTicks",0])+1]};
     };
@@ -44,7 +46,7 @@ if (_p get "leg"=="defence") then {
 };
 if (_p get "leg"=="carry") then {
     private _holder=_p get "holder";
-    private _index=_players findIf {getPlayerUID _x==_holder || {netId _x==_holder}};
+    private _index=_players findIf {alive _x && {getPlayerUID _x==_holder || {netId _x==_holder}}};
     if (_index<0) then {
         _p set ["leg","collect"]; _p deleteAt "holder";
         _p set ["fieldNote","Field desk: The courier lost contact. Collect the same load at its last confirmed position."];

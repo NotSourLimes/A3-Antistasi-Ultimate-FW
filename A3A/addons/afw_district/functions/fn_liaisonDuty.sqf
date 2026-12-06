@@ -7,7 +7,10 @@ private _duty=_run getOrDefault ["assignment",""];
 if (!_linked && {_duty == ""}) exitWith {};
 private _anchors=AFW_state get "anchors";
 private _target=_anchors get (["yard","enquiryRoad"] select (_duty == "clinic transport"));
-if (_linked) then {_target=AFW_prioritySites get _shipment};
+if (_linked) then {
+    _target=AFW_priorityRoadStops getOrDefault [_shipment,[]];
+    if (_target isEqualTo []) then {_run set ["freightRouteFailed",true]};
+};
 private _funded=_linked || {_duty == "clinic transport"};
 private _pos=_run getOrDefault ["liaisonPos",+(_anchors get "stationRoad"),true];
 private _ids=AFW_profile get "liaisonIds";
@@ -63,6 +66,7 @@ if (_near && {_funded} && {isNull _car} && {(_run getOrDefault ["clinicDamage",0
             {([_toma,"VIEW",_vehicle] checkVisibility [eyePos _toma,aimPos _vehicle]) < 0.45} ||
             {([_toma,"VIEW",_instigator] checkVisibility [eyePos _toma,eyePos _instigator]) < 0.45}) exitWith {};
         private _run=AFW_state get "serviceRun";
+        if (count _run==0) then {_run=(AFW_state get "priorities") getOrDefault ["motorPool",createHashMap]};
         if (_run getOrDefault ["shopWithdrawn",false]) exitWith {};
         _run set ["shopWithdrawn",true];
         _run set ["shopNote",format ["Toma Ratu, Momea %1:%2. I saw your team hit the clinic transport. You will get no more road sightings from my shop.",date # 3,date # 4]];
@@ -80,6 +84,7 @@ private _failed = _ids findIf {
     (!isNull _person && {!alive _person || {damage _person >= 0.85}}) || {_entry isNotEqualTo [] && {!(_entry # 0) || {_entry # 3 >= 0.85}}}
 } >= 0 || {_funded && {_run getOrDefault ["clinicDamage",0] >= 1 || {_run getOrDefault ["clinicDisabled",false]}}};
 
+if (_linked && {_run getOrDefault ["freightRouteFailed",false] || {_run getOrDefault ["clinicFuel",1]<=0}}) then {_failed=true};
 if (!isNull _lead) then {
     _failed=_failed || {!alive _lead} || {_funded && {!canMove _car}};
     if (!_failed && {!(AFW_serviceObjects getOrDefault [_orderKey,false])}) then {
@@ -114,18 +119,20 @@ if (_linked && {!isNull _car}) then {
     _run set ["motorStill",_still];
     if (_still>=120) then {_failed=true};
 };
-private _arrived = _pos distance2D _target < 32 && {!_funded || {isNull _car && {!_near}} || {!isNull _car && {_car distance2D _target < 32} && {driver _car == _lead} && {_ids findIf {vehicle (AFW_objects getOrDefault [_x,objNull]) != _car} < 0}}};
+private _arrived = !_failed && {_pos distance2D _target < 32} && {!_funded || {isNull _car && {!_near}} || {!isNull _car && {_car distance2D _target < 32} && {driver _car == _lead} && {_ids findIf {vehicle (AFW_objects getOrDefault [_x,objNull]) != _car} < 0}}};
 if (_linked) exitWith {
     if (_failed || {_arrived}) then {
         private _p=AFW_state get "priorities";
         _team set [2,""];
+        if (!isNull _lead && {_failed}) then {doStop _lead};
         AFW_serviceObjects deleteAt _orderKey;
         AFW_serviceObjects deleteAt "freightSearch";
         _run deleteAt "freightPath";
         _p set ["motor",["arrived","interrupted"] select _failed];
         if (!_failed) then {_p set [_shipment,"received"]};
+        diag_log format ["[AFW] District freight | LR CL01 | %1 | %2 | %3 | ATL %4",_ids,_shipment,_p get "motor",_pos];
         _p set ["dispatchNote",format ["%1 · Sela Manu, motor pool: %2", [daytime,"HH:MM"] call BIS_fnc_timeToString,
-            if (_failed) then {"LR CL01 missed its delivery. Collect the reserve load in person."} else {format ["LR CL01 checked in at %1. Lantern Liaison is released.",["Nasua refuge","Ouméré clinic"] select (_shipment=="clinic")]}]];
+            if (_failed) then {"LR CL01 missed its delivery. Collect the reserve load in person."} else {format ["LR CL01 checked in at %1. Lantern Liaison is released.",["Nasua workshop","Ouméré clinic"] select (_shipment=="clinic")]}]];
     };
 };
 if (_failed || {_arrived}) then {
