@@ -11,7 +11,7 @@ private _cue = _view getOrDefault ["workCue",[]];
 private _field = _display displayCtrl 77410;
 if (isNull _field) then {
     _field = _display ctrlCreate ["RscStructuredText",77410];
-    _field ctrlSetPosition [safeZoneX + 0.741*safeZoneW,safeZoneY + 0.20*safeZoneH,0.247*safeZoneW,0.088*safeZoneH];
+    _field ctrlSetPosition [safeZoneX + 0.741*safeZoneW,safeZoneY + 0.20*safeZoneH,0.247*safeZoneW,0.080*safeZoneH];
     _field ctrlSetBackgroundColor [0.035,0.075,0.064,0.82]; _field ctrlCommit 0;
 };
 if (_cue isNotEqualTo [] && {_cue # 7} && {uiNamespace getVariable ["AFW_completedCue",[]] isNotEqualTo (_cue # 4)}) then {
@@ -22,7 +22,7 @@ private _show = _cue isNotEqualTo [] && {player distance2D (_cue # 6) < 210} &&
 _field ctrlShow _show;
 if (_show) then {
     private _work = if (_cue # 2 < 0) then {""} else {format ["   %1 / %2",_cue # 2,_cue # 3]};
-    _field ctrlSetStructuredText parseText format ["<t size='0.80' color='#b5e1ce'>%1%2</t><br/><t size='0.69'>%3</t>",_cue # 0,_work,_cue # 1];
+    _field ctrlSetStructuredText parseText format ["<t size='1.05' color='#b5e1ce'>%1%2</t><br/><t size='0.94'>%3</t>",_cue # 0,_work,_cue # 1];
 };
 private _job = _view get "active";
 private _duty = switch (_job) do {
