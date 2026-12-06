@@ -72,6 +72,9 @@ switch (_command) do {
         [] spawn {
             if (missionNamespace getVariable ["AFW_inspecting",false]) exitWith {};
             AFW_inspecting = true;
+            if (backpack player == "WR_Belt_Bison_v1") then {
+                systemChat "Bison fit check: LBT6094 MC carrier with the black JCA P320 or vanilla P07. Select your rifle to stow the pistol.";
+            };
             private _camera = "camera" camCreate getPosATL player;
             _camera cameraEffect ["internal","back"];
             showCinemaBorder false;
