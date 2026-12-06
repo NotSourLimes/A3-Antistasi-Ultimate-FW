@@ -67,7 +67,11 @@ if (_mode == "supplier") then {
             private _kit = _issue # 0;
             private _names = [_kit # 0,_issue # 1 # 0,_kit # 3,_kit # 4,_kit # 5] apply {getText (configFile >> "CfgWeapons" >> _x >> "displayName")};
             _names pushBack getText (configFile >> "CfgVehicles" >> (_kit # 6) >> "displayName");
-            ["Reissue sponsor kit","reissue","hq","Free. " + (_names joinString ", ") + ". Retains your equipped pack and cargo."] call _add;
+            if (count (_issue param [5,[]]) == 10) then {
+                ["Reissue PMC Field Draft","reissue","hq","Refit from the authored issue using installed equipment. Retains your equipped pack and cargo."] call _add;
+            } else {
+                ["Reissue sponsor kit","reissue","hq","Free. " + (_names joinString ", ") + ". Retains your equipped pack and cargo."] call _add;
+            };
             ["Fit or remove field face covering","field facewear","hq","Appearance only. Store other glasses first."] call _add;
         };
     };

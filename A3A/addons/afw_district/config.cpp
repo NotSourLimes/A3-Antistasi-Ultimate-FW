@@ -38,6 +38,7 @@ class CfgFunctions {
             class fieldIssue {};
             class restoreIssue {};
             class fittingDraft {};
+            class resolveDraft {};
             class rhsReady {};
             class openLedger {};
             class postCredits {};

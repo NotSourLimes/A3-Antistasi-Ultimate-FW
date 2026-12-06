@@ -33,4 +33,6 @@ if (["CfgVehicles","EM_Police_CrownVic"] call _usable && {getNumber (configFile 
 private _face = "G_Bandanna_oli";
 private _matches = "getNumber (_x >> 'scope') == 2 && {toLower configName _x find 'jca_' == 0} && {toLower getText (_x >> 'displayName') find 'balaclava' >= 0} && {toLower configName _x find 'black' >= 0}" configClasses (configFile >> "CfgGlasses");
 if (_matches isNotEqualTo []) then {_face = configName (_matches # 0)};
-[_kit,_sidearm,_police,_car,_face]
+private _draft = parseSimpleArray (loadFile "\x\A3A\addons\afw_district\pmcFieldDraft.sqf");
+if (count _draft != 10 || {missionNamespace getVariable ["AFW_equipmentId","vanilla"] == "rhsusaf"}) then {_draft = []};
+[_kit,_sidearm,_police,_car,_face,_draft]

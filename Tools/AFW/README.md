@@ -15,3 +15,13 @@ New-Item -ItemType Directory -Force Tools/AFW/.afw-local | Out-Null
 Double-click **Start-SoloPilot.cmd** in this folder. Choose LAN, Tanoa, **Antistasi Ultimate - Tanoa**, then **Default Commander**. In a fresh game enable **Future Warfare district pilot** under Basic Parameters. **Future Warfare solo test** adds optional travel from HQ. **Field contracts** is on the HQ map board. The default launcher also detects installed equipment providers. The baseline shortcut uses CBA_A3 and the packed fork. Steam supplies third-party assets separately.
 
 The private companion installation uses these same launcher names and its own local configuration. Existing players should continue using that installation. Each launcher's deployment pointer, profiles, saves, fitting-room draft and logs live under its own ignored .afw-local directory. Restore them from your private backup when recovering a workstation. Source control contains the code and build configuration. It cannot restore a played campaign or a fitted character.
+
+### Promote the saved fitting-room kit
+
+From the game fork, run the following before building. Supply the companion directory that owns the fitting profile.
+
+~~~powershell
+& ./Tools/AFW/scripts/Import-PmcFieldDraft.ps1 -ProjectRoot 'D:\Projects\Antistasi-Future-Warfare'
+~~~
+
+Review and commit the change to `A3A/addons/afw_district/pmcFieldDraft.sqf`, then build and deploy. This file contains the ten loadout slots only. A fresh PMC receives that issue. At HQ, **Reissue PMC Field Draft** applies it to an existing operator and keeps their equipped backpack and its cargo. Loading a saved operator retains their saved inventory. Missing equipment uses the fitting-room resolver; a checkout with an empty template uses its existing sponsor kit.
