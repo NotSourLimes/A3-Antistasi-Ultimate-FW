@@ -7,8 +7,7 @@ private _roster=AFW_state get "roster";
 private _inbox=AFW_state get "watchInbox";
 {
     private _entry=_inbox get _x;
-    _entry params ["_report","_received","_handled"];
-    if (_handled) then {continue};
+    _entry params ["_report"];
     _entry set [2,true];
     private _source=_report # 0;
     private _age=if (count _report>=7) then {_now-(_report # 6)} else {1e6};
@@ -28,4 +27,4 @@ private _inbox=AFW_state get "watchInbox";
         };
     };
     ["watch-reply/"+_x,"Harbour Watch",_refuge,format ["Re %1, grid %2. Seen %3:%4, relayed %5:%6. %7",_source,_report # 2,(_report # 1) # 3,(_report # 1) # 4,(_entry # 3) # 3,(_entry # 3) # 4,_reply]] call AFW_fnc_fieldIntel;
-} forEach (keys _inbox);
+} forEach ((keys _inbox) select {!((_inbox get _x) # 2)});

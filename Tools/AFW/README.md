@@ -39,3 +39,9 @@ You can leave HQ without opening Field contracts. When the northern post needs r
 At HQ, **Supplier & gear → Sign out field camera** issues the team’s one camera. Face the road, dismount and choose **Local actions → Set up field camera**. In daylight a visible passing vehicle can produce a time, grid, category and heading on the field tablet. **Recover field camera** picks it up.
 
 At Toma’s shop in Momea and Ema’s desk at Nasua workshop, ask for the quad keys before borrowing. An owner who saw an unpermitted driver can call La Rochelle. Return the quad to its stand and speak to the duty officer to settle the complaint.
+
+### The next shift
+
+LR 17 can return from Nasua for fuel and inspection after the relief pair completes its patrol. The station needs the same vehicle and two available crew. A wounded return, another commitment or a handover can keep it parked.
+
+At HQ choose **Supplier & gear → Sign out or recharge balloon**. At the roadside use **Local actions → Raise tethered balloon**. The kit observes a wider daylight approach for six active minutes. Read the source and time on your field tablet. **Share entry** lets you relay a selected sighting or a marked hypothesis to Harbour Watch. Their reply explains whether they can leave their current duty. **Recover balloon kit** packs the tether at its anchor. A spent kit can be recharged at HQ.
