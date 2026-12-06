@@ -1,0 +1,21 @@
+// Two sight lines from this deployment establish passage. A restore starts a fresh sample.
+params ["_event","_category","_position",["_object",objNull]];
+if (!isServer || {isRemoteExecuted}) exitWith {};
+private _kit=AFW_state get "fieldKit";
+private _cache="lens-"+_event;
+if (_kit get "state"!="deployed" || {_position isEqualTo []} || {fog>=0.65} || {sunOrMoon<0.25}) exitWith {AFW_shiftLocal deleteAt _cache};
+private _loc=_kit get "position";
+private _range=_loc distance2D _position;
+if (_range<2 || {_range>110} || {cos ((_loc getDir _position)-(_kit get "heading"))<0.64}) exitWith {AFW_shiftLocal deleteAt _cache};
+private _lens=ATLToASL (_loc vectorAdd [0,0,_kit getOrDefault ["lensHeight",0.9]]);
+private _subject=ATLToASL (_position vectorAdd [0,0,1.5]);
+if (terrainIntersectASL [_lens,_subject] || {([AFW_shiftLocal getOrDefault ["camera",objNull],"VIEW",_object] checkVisibility [_lens,_subject])<0.38}) exitWith {AFW_shiftLocal deleteAt _cache};
+private _serial=_kit getOrDefault ["deployment",0];
+private _last=AFW_shiftLocal getOrDefault [_cache,[]];
+AFW_shiftLocal set [_cache,[_serial,+_position,_object,diag_tickTime]];
+if (_last isEqualTo [] || {_last # 0!=_serial} || {_last # 2!=_object} || {diag_tickTime-(_last # 3)>6}) exitWith {};
+private _before=_last # 1;
+private _distance=_before distance2D _position;
+if (_distance<0.8 || {_distance>45}) exitWith {};
+private _direction=["north","north-east","east","south-east","south","south-west","west","north-west"] # ((round ((_before getDir _position)/45)) mod 8);
+["cam-"+_event,"Field camera 01",_position,format ["One %1 moving %2. Occupants and destination unknown.",_category,_direction]] call AFW_fnc_fieldIntel;

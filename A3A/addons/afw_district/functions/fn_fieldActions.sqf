@@ -11,7 +11,7 @@ if (_action=="cameraPlace") exitWith {
     if (_kit get "state"!="carried" || {_kit get "holder"!=_uid} || {!isNull objectParent _actor}) exitWith {"The operator carrying Camera 01 must dismount."};
     private _p=_actor getPos [1.5,getDir _actor];
     if (surfaceIsWater _p) exitWith {"Place the camera on dry ground."};
-    _kit set ["position",_p];_kit set ["heading",getDir _actor];_kit set ["state","deployed"];
+    _kit set ["deployment",(_kit getOrDefault ["deployment",0])+1];_kit set ["position",_p];_kit set ["heading",getDir _actor];_kit set ["state","deployed"];
     "Camera 01 recording. Sightings appear in the field tablet. Return to collect the camera."
 };
 if (_action=="cameraRecover") exitWith {

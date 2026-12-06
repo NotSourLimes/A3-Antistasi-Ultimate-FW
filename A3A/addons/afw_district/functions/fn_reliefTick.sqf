@@ -75,15 +75,11 @@ if (_s getOrDefault ["watchReturning",false]) then {
 };
 if (_phase=="outbound") then {
     {[_x,_dest,3] call _walk} forEach (_s get "allies");
-    private _before=+(_s getOrDefault ["lastSample",_pos]);
     if (isNull (AFW_shiftLocal getOrDefault ["truck",objNull]) && {_s get "mobile"} && {(_s get "seated") isNotEqualTo []}) then {
         _pos=[_s,_pos,_dest,AFW_shiftLocal] call AFW_fnc_priorityRoad;
         _s set ["position",+_pos];{(_members get _x) set [2,+_pos]} forEach (_s get "seated");
     };
-    if (_before distance2D _pos>1) then {
-        [_before,_pos,"lr17-passage","transport vehicle",AFW_shiftLocal getOrDefault ["truck",objNull]] call AFW_fnc_freeWorld;
-        _s set ["lastSample",+_pos];
-    } else {if !("lastSample" in _s) then {_s set ["lastSample",+_pos]}};
+    ["lr17-passage","transport vehicle",_pos,AFW_shiftLocal getOrDefault ["truck",objNull]] call AFW_fnc_cameraSample;
     if (_pos distance2D _dest>=60 && {_pos distance2D _dest<=125}) then {_s set ["approach",+_pos]};
     private _stranded=(_s get "seated") isEqualTo [] && {isNull (AFW_shiftLocal getOrDefault ["truck",objNull])};
     if (_pos distance2D _dest<32 || {_stranded} || {!(_s get "mobile")} || {_s getOrDefault ["freightRouteFailed",false]} || {_north get "status"!="operating"} || {(_s get "enemy") findIf {(_members get _x) # 5}<0}) then {
