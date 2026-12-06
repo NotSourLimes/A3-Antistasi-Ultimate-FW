@@ -2,6 +2,7 @@
 if (!isServer) exitWith { createHashMap };
 
 if (!isNil "AFW_serviceObjects") then { call AFW_fnc_serviceCheckpoint };
+if (!isNil "AFW_overdueObjects") then {call AFW_fnc_overdueSnapshot};
 private _roster = AFW_state get "roster";
 private _car = AFW_objects getOrDefault [AFW_profile get "carId", objNull];
 {

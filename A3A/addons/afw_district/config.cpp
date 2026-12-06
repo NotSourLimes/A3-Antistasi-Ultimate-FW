@@ -24,6 +24,10 @@ class CfgFunctions {
             class acceptJob {};
             class clinicRefill {};
             class priorityRoad {};
+            class overdueWorld {};
+            class overdueRequest {};
+            class overdueView {};
+            class overdueSnapshot {};
             class freightAction {};
             class contractRows {};
             class soloTools {};

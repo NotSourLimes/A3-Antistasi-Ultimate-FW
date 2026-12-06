@@ -27,6 +27,10 @@ private _titles = createHashMapFromArray [
 ];
 _heading ctrlSetText format ["%1  |  %2 shared credits",_titles getOrDefault [_mode,"Operations"],_balance];
 private _rows = [_mode] call AFW_fnc_opsOptions;
+if (_mode=="operations" && {_rows isNotEqualTo []} && {!(uiNamespace getVariable ["AFW_loggedBoard",false])}) then {
+    diag_log format ["[AFW] Field contracts opened | first offer %1",(_rows # 0) # 0];
+    uiNamespace setVariable ["AFW_loggedBoard",true];
+};
 uiNamespace setVariable ["AFW_opsRows",_rows];
 _list ctrlRemoveAllEventHandlers "LBSelChanged";
 lbClear _list;

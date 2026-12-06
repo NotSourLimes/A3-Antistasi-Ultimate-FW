@@ -14,6 +14,11 @@ if (_id == "sponsor" && {_operation == "respawn"}) exitWith {
     if (_listenHost) then {[_actor,"respawn"] call AFW_fnc_issueKit}
     else {[_actor,"respawn"] remoteExecCall ["AFW_fnc_issueKit",_actor]};
 };
+if (_id == "overdue") exitWith {
+    private _reply=[_operation,_actor,_target] call AFW_fnc_overdueRequest;
+    if (_reply!="") then {_reply remoteExecCall ["systemChat",_sender]};
+    call AFW_fnc_publish;
+};
 if (_id == "priorities") exitWith {
     private _solo=_listenHost && {missionNamespace getVariable ["AFW_SoloTest",false]} && {count (allPlayers - entities "HeadlessClient_F")==1};
     if (_operation in ["collect","deliver"] && {!([_target,_actor,_operation] call AFW_fnc_freightAction)}) exitWith {};

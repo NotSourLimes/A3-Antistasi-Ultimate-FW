@@ -5,6 +5,18 @@ private _dispatch=_board getOrDefault ["priorities",[]];
 private _field=_dispatch param [1,""];
 private _route=_board get "fieldRoute";
 private _busy=_board get "active" != "" || {_board get "campaignBusy"} || {_field!=""};
+private _case=_board getOrDefault ["overdue",[]];
+if (_case isNotEqualTo []) then {
+    _case params ["_stage","_trip","_notes","_receipt"];
+    if (_trip isNotEqualTo []) then {_busy=true};
+    if (_atHQ && {!_busy}) then {
+        if (_stage in ["offered","delegated"]) then {
+            _rows pushBack ["Overdue at Nasua","Ema, Nasua workshop clerk: Miri missed her return check-in. Meet me at the workshop desk and help bring her home. If you pass, the station will check the collection book when its officers are free.","take","overdue","Take collection"];
+            if (_stage=="offered") then {_rows pushBack ["Ask the station to check","Ema: The desk can check the last signed stop. Someone still has to bring Miri home.","delegate","overdue","Call station"]};
+        };
+        if (_receipt=="people" && {_stage=="closed"}) then {_rows pushBack ["Recover Miri's collection van","Ema: Miri made it home. Bring NAS 14 back from its last known stop to reopen the workshop fuel service.","recover","overdue","Take recovery"]};
+    };
+};
 if (_busy) then {
     private _cue=_board getOrDefault ["workCue",[]];
     private _instruction=if (_cue isEqualTo []) then {_route # 3} else {_cue # 1};
@@ -29,19 +41,19 @@ private _available=_board get "dispatchVanFree";
 private _pump=_board get "pumpOperating";
 private _advice=if (_pump) then {"Sela recommends sending Lantern to the clinic. The reopened pump needs its next fuel load."}
     else {"Sela recommends sending Lantern to Nasua. The workshop needs spares to release offroad bookings."};
-private _availability=if (_available) then {"Sela has one van. Your team can cover the other call."} else {"Sela and Koa have another duty. Their delivery must wait until they are free."};
+private _availability=if (_available) then {"Sela and Koa are free to take the other load in LR CL01."} else {"Sela and Koa have another duty. Their delivery must wait until they are free."};
 if (!_busy && {_clinic=="waiting" && {_yard=="waiting"}}) then {
     private _armed=_board get "nasua"=="offered" && {_board get "northOperating"};
     private _yardTask=if (_armed) then {"Defend Nasua's repair crew"} else {"Deliver workshop spares to Nasua"};
-    private _yardWork=if (_armed) then {"Hold the yard for Ana's crew, or bring the survivors out."} else {"Take the parts case to the mechanics' refuge."};
-    private _yardRow=[_yardTask+" · Lantern takes fuel",_yardWork+" The workshop waits for your crew. Lantern's delivery can stock one clinic refill.","yard","priorities",["Take delivery","Take defence"] select _armed];
+    private _yardWork=if (_armed) then {"Hold the yard for Ana's crew, or bring the survivors out."} else {"Collect the parts case at the workshop pickup. Give it to the receiving clerk at Nasua mechanics' refuge."};
+    private _yardRow=[_yardTask+([" · clinic run queued"," · Lantern takes fuel"] select _available),"Sela Manu: "+_yardWork+" The workshop waits for your crew. Lantern's delivery can stock one clinic refill.","yard","priorities",["Take delivery","Take defence"] select _armed];
     private _booking=if (_board getOrDefault ["transportPayment",0]>0) then {"Your team already booked its offroad."} else {"Nasua bookings wait for Lantern to deliver its spares."};
-    private _clinicRow=["Carry clinic fuel · Lantern takes spares","Bring the fuel can to the Ouméré clinic clerk for one refill. "+_booking,"clinic","priorities","Take delivery"];
+    private _clinicRow=["Carry clinic fuel"+([" · spares run queued"," · Lantern takes spares"] select _available),"Sela Manu: Collect the fuel can at the Ouméré depot bay and give it to the receiving clerk at Ouméré roadside clinic. It will stock one refill. "+_booking,"clinic","priorities","Take delivery"];
     private _options=if (_pump) then {[_yardRow,_clinicRow]} else {[_clinicRow,_yardRow]};
     {
-        _x set [1,_availability+" "+(_x # 1)];
+        _x set [1,(_x # 1)+" "+_availability];
         if (_available && {_forEachIndex==0}) then {
-            _x set [0,"Recommended · "+(_x # 0)]; _x set [1,_advice+" "+(_x # 1)];
+            _x set [0,"Recommended · "+(_x # 0)]; _x set [1,(_x # 1)+" "+_advice];
         };
         _rows pushBack _x;
     } forEach _options;

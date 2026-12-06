@@ -18,6 +18,7 @@ private _active = _campaign get "active";
 private _teams = _campaign get "teams";
 private _districts = _campaign get "districts";
 (_command splitString "/") params ["_action",["_id",""],["_townId",""],["_team",""]];
+if (_action in ["practice","lastShift","islandPractice","civic","depot","depotField","council","recovery","assist","lead"] && {((AFW_state getOrDefault ["overdue",createHashMap]) getOrDefault ["stage","offered"]) in ["clerk","witness","search","walk","drive","recovery"]}) exitWith {"Finish Miri’s collection first."};
 private _north = (AFW_campaignWorld # 0) # 0;
 private _south = (AFW_campaignWorld # 1) # 0;
 private _east = (AFW_campaignWorld # 2) # 0;

@@ -165,6 +165,13 @@ if (_dispatchBook getOrDefault ["choice",""]!="") then {
 };
 AFW_serviceObjects = createHashMap;
 AFW_state = _record;
+AFW_overdueObjects = createHashMap;
+AFW_overdueTargets = [];
+publicVariable "AFW_overdueTargets";
+_record getOrDefault ["overdue",createHashMapFromArray [
+    ["id","NAS-COL-01"],["stage","offered"],["station",""],["people",createHashMap],
+    ["reports",[]],["receipt",""],["lastSeen",[]]
+],true];
 AFW_loaded = nil;
 AFW_objects = createHashMap;
 AFW_state = call AFW_fnc_checkpoint;
@@ -214,7 +221,7 @@ AFW_stockExcluded = (markersX + milAdministrationsX) select {
 
 AFW_stockExcluded append (AFW_campaignWorld apply {_x # 3});
 
-diag_log format ["[AFW] Build AFW-R13 | campaign %1 | setup %2 | world %3 | hosted %4", A3A_saveTarget # 1, A3A_saveData get "startType", worldName, !isDedicated];
+diag_log format ["[AFW] Build AFW-R14 | campaign %1 | setup %2 | world %3 | hosted %4", A3A_saveTarget # 1, A3A_saveData get "startType", worldName, !isDedicated];
 diag_log format ["[AFW] %1 district. Anchors %2. Case %3 / %4. Yard %5 / %6 / %7. Active %8.",
     ["Restored", "Opened"] select _new, AFW_state get "anchors", AFW_state get "caseId", AFW_state get "dutyId",
     AFW_state get "yardId", AFW_state get "occupationId", AFW_state get "alliedId", AFW_state get "active"];

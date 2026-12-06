@@ -88,6 +88,7 @@ if (_momeaReady && {AFW_state get "momea" == "enquiry"} && {AFW_state get "duty"
 };
 
 [_players] call AFW_fnc_priorityTick;
+[_players] call AFW_fnc_overdueWorld;
 [_players] call AFW_fnc_serviceTick;
 [_players] call AFW_fnc_streetTick;
 [_players] call AFW_fnc_nasuaTick;

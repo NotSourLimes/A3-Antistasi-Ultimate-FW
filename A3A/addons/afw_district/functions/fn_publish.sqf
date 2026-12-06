@@ -133,6 +133,13 @@ if (_freight isNotEqualTo [] && {_freight # 0!=""}) then {
         _cue=[_route # 2,_route # 3,-1,0,[],"District dispatch",_route # 0,false];
     };
 };
+private _overdue=call AFW_fnc_overdueView;
+_view set ["overdue",_overdue];
+if ((_overdue # 1) isNotEqualTo []) then {_view set ["campaignBusy",true]};
+if ((_overdue # 1) isNotEqualTo []) then {
+    private _r=_overdue # 1;
+    _cue=[_r # 2,_r # 3,-1,0,[],"Nasua collection book",_r # 0,false];
+};
 _view set ["workCue",_cue];
 if (_view isEqualTo (missionNamespace getVariable ["AFW_lastView", createHashMap])) exitWith {};
 AFW_lastView = _view;

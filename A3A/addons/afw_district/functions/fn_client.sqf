@@ -86,6 +86,30 @@ if (!hasInterface) exitWith {};
         AFW_board params ["_revision", "_view"];
         {
             private _target=_x;
+            if (isNull _target || {_target getVariable ["AFW_collectionActions",false]}) then {continue};
+            private _role=_target getVariable ["AFW_collectionRole",""];
+            private _actions=switch (_role) do {
+                case "clerk": {[["Ask Ema about Miri","ask",["clerk"]],["Ask Ema who returned","read",["closed"]]]};
+                case "resident": {[["Ask Niko about NAS 14","ask",["witness"]]]};
+                case "mechanic": {[["Walk Miri back to Nasua","walk",["search","drive"]],["Bring Miri home in NAS 14","drive",["search","walk"]],["Speak to Miri Varo","read",["closed"]]]};
+                case "book": {[["Read the signed collection book","book",["clerk","witness"]],["Read the workshop return entry","read",["offered","closed","delegated"]],["Claim the workshop refill","fuel",["closed"]]]};
+                default {[]};
+            };
+            {
+                _x params ["_label","_code","_stages"];
+                private _condition=format ["alive _target && {isNull objectParent _this} && {(((AFW_board # 1) get 'overdue') # 0) in %1}",_stages];
+                if (_code=="fuel") then {_condition=_condition+" && {((AFW_board # 1) get 'overdue') # 6}"};
+                _target addAction [_label,_send,[_code,"overdue"],4,true,true,"",_condition,6];
+            } forEach _actions;
+            _target setVariable ["AFW_collectionActions",true];
+        } forEach (missionNamespace getVariable ["AFW_overdueTargets",[]]);
+        if (markerShape "AFW_collectionDesk"=="" && {"overdue" in _view}) then {
+            createMarkerLocal ["AFW_collectionDesk",(_view get "overdue") # 4];
+            "AFW_collectionDesk" setMarkerTypeLocal "loc_Tourism";
+            "AFW_collectionDesk" setMarkerTextLocal "Nasua workshop desk · Ema";
+        };
+        {
+            private _target=_x;
             if (!isNull _target && {!(_target getVariable ["AFW_localFreightAction",false])}) then {
                 private _role=_target getVariable ["AFW_freightRole",[]];
                 if (count _role==2) then {

@@ -6,6 +6,7 @@ if (count _p == 0) exitWith {"The motor pool has not opened its dispatch book ye
 private _hq=!isNull _actor && {isNull objectParent _actor} && {_actor distance mapX <= 7};
 private _choice=_p get "choice";
 private _busy=AFW_state get "active" != "" || {count ((AFW_state get "campaign") get "active")>0};
+if (((AFW_state getOrDefault ["overdue",createHashMap]) getOrDefault ["stage","offered"]) in ["clerk","witness","search","walk","drive","recovery"]) then {_busy=true};
 if (_busy && {_action in ["clinic","yard","reliefYard","reliefClinic"]}) exitWith {"Finish your current field job before taking another load."};
 if (_action == "stage") exitWith {
     if (!_solo || {!_hq} || {_choice!=""}) exitWith {"Staging is unavailable here."};
