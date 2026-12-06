@@ -1,17 +1,22 @@
 params [["_mode","operations"]];
 if (!hasInterface || {isNil "AFW_board"}) exitWith {};
-if (_mode == "tablet") exitWith {
+if (_mode=="solo" && {!(call AFW_fnc_soloTools)}) exitWith {};
+if (_mode in ["tablet","dispatch"]) exitWith {
+    private _page=["inbox","dispatchInbox"] select (_mode=="dispatch");
+    if (!isNull (findDisplay 77210)) then {closeDialog 0};
     if (!isNull (findDisplay 77211)) then { closeDialog 0 };
     if (isServer && {local player}) then {
-        isNil { [player,"inbox","momea",clientOwner] call AFW_fnc_applyRequest };
+        isNil { [player,_page,"momea",clientOwner] call AFW_fnc_applyRequest };
     } else {
-        [player,"inbox","momea"] remoteExecCall ["AFW_fnc_request",2];
+        [player,_page,"momea"] remoteExecCall ["AFW_fnc_request",2];
     };
 };
 if (!isNull (findDisplay 77210)) then {closeDialog 0};
 if (isNull (findDisplay 77211) && {!createDialog "AFW_Operations"}) exitWith {};
 disableSerialization;
 private _display = findDisplay 77211;
+(_display displayCtrl 1714) ctrlShow (call AFW_fnc_soloTools);
+uiNamespace setVariable ["AFW_opsMode",_mode];
 private _list = _display displayCtrl 1710;
 private _heading = _display displayCtrl 1712;
 private _description = _display displayCtrl 1711;
@@ -35,11 +40,14 @@ if (_mode == "depot") then {
     };
 };
 _description ctrlSetText _empty;
+(_display displayCtrl 1713) ctrlEnable (_rows isNotEqualTo []);
 _list ctrlAddEventHandler ["LBSelChanged",{
     params ["_control","_index"];
     private _row = (uiNamespace getVariable ["AFW_opsRows",[]]) param [_index,[]];
     if (_row isEqualTo []) exitWith {};
     private _text = _row # 1;
+    private _verb=_row param [4,if (_row # 2=="accept") then {"Take contract"} else {"Choose"}];
+    ((ctrlParent _control) displayCtrl 1713) ctrlSetText _verb;
     ((ctrlParent _control) displayCtrl 1711) ctrlSetText (if (_text == "") then {_row # 0} else {_text});
 }];
 if (_rows isNotEqualTo []) then {_list lbSetCurSel 0};

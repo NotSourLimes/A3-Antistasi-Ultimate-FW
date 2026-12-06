@@ -8,7 +8,7 @@ if (_field!="" && {_leg in ["collect","carry"]}) then {
     private _clinic=_field=="clinic";
     private _target=AFW_prioritySites get _field;
     private _label=["Nasua mechanics' refuge","Ouméré roadside clinic"] select _clinic;
-    private _verb=["Hand over the workshop spares.","Hand over the reserve fuel at the clinic."] select _clinic;
+    private _verb=["Give the parts case to the receiving clerk at the Nasua refuge.","Give the fuel can to the receiving clerk at the roadside clinic."] select _clinic;
     if (_leg=="collect") then {
         _target=_p getOrDefault ["packagePos",AFW_prioritySites get (["parts","fuel"] select _clinic)];
         _label=["Workshop spares pickup","Clinic fuel pickup"] select _clinic;

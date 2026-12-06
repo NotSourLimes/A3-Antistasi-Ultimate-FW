@@ -65,8 +65,10 @@ if (_field!="" && {_leg in ["collect","carry"]}) then {
     private _pos=_p getOrDefault ["packagePos",AFW_prioritySites get (["parts","fuel"] select (_field=="clinic"))];
     _visible=_players findIf {_x distance2D _pos < 180}>=0;
     if (_visible) then {
+        if (!isNull _prop && {(_prop getVariable ["AFW_freightRole",[]]) isNotEqualTo ["collect",_field]}) then {deleteVehicle _prop; _prop=objNull};
         if (isNull _prop) then {
             _prop=createVehicle [(["Land_PlasticCase_01_small_F","Land_CanisterFuel_F"] select (_field=="clinic")),_pos,[],0,"CAN_COLLIDE"];
+            _prop setVariable ["AFW_freightRole",["collect",_field],true];
             _prop enableSimulationGlobal false; _prop allowDamage false;
             AFW_serviceObjects set ["priorityPackage",_prop];
         };
@@ -77,6 +79,31 @@ if (_field!="" && {_leg in ["collect","carry"]}) then {
     };
 };
 if (!_visible && {!isNull _prop}) then {deleteVehicle _prop; AFW_serviceObjects deleteAt "priorityPackage"};
+
+// Keep a receiving clerk at the desk while a visitor is there.
+private _handover=objNull;
+{
+    private _site=_x;
+    private _key="freightReceiver-"+_site;
+    private _receiver=AFW_serviceObjects getOrDefault [_key,objNull];
+    private _bay=AFW_prioritySites get _site;
+    private _near=_players findIf {_x distance2D _bay<180}>=0;
+    if (!_near && {!isNull _receiver}) then {deleteVehicle _receiver; AFW_serviceObjects deleteAt _key};
+    if (_near && {_field==_site} && {_leg=="carry"}) then {
+        if (isNull _receiver) then {
+            _receiver=createAgent ["C_Man_casual_3_F_tanoan",_bay,[],0,"NONE"];
+            _receiver setPosATL _bay;
+            _receiver setCaptive true; _receiver allowDamage false; _receiver disableAI "MOVE";
+            _receiver setVariable ["AFW_freightRole",["deliver",_field],true];
+            AFW_serviceObjects set [_key,_receiver];
+        };
+        _handover=_receiver;
+    };
+} forEach ["yard","clinic"];
+private _targets=[_prop,_handover];
+if (_targets isNotEqualTo (missionNamespace getVariable ["AFW_freightTargets",[]])) then {
+    missionNamespace setVariable ["AFW_freightTargets",_targets,true];
+};
 
 // A player returning to the roadside clinic can see whether its single reserve is on hand.
 private _bay=AFW_prioritySites get "clinic";

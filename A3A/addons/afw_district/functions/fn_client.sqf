@@ -32,16 +32,16 @@ if (!hasInterface) exitWith {};
         params ["_target", "_caller", "_actionId", "_arguments"];
         _arguments params ["_operation", "_id"];
         if (isServer && {_caller == player} && {local _caller}) then {
-            isNil { [_caller, _operation, _id, clientOwner] call AFW_fnc_applyRequest };
+            isNil { [_caller, _operation, _id, clientOwner,_target] call AFW_fnc_applyRequest };
         } else {
-            [_caller, _operation, _id] remoteExecCall ["AFW_fnc_request", 2];
+            [_caller, _operation, _id,_target] remoteExecCall ["AFW_fnc_request", 2];
         };
     };
     [_send] spawn AFW_fnc_campaignClient;
     private _localProfile = [worldName] call AFW_fnc_terrainProfile;
     private _town = _localProfile get "enquiryName";
     private _workshop = _localProfile get "workshopName";
-    mapX addAction ["Operations board",{["operations"] call AFW_fnc_opsMenu},[],3.9,true,true,"",
+    mapX addAction ["Field contracts",{["operations"] call AFW_fnc_opsMenu},[],3.9,true,true,"",
         "alive _this && {isNull objectParent _this}",7];
 
     private _localPlayer = objNull;
@@ -84,6 +84,19 @@ if (!hasInterface) exitWith {};
         };
 
         AFW_board params ["_revision", "_view"];
+        {
+            private _target=_x;
+            if (!isNull _target && {!(_target getVariable ["AFW_localFreightAction",false])}) then {
+                private _role=_target getVariable ["AFW_freightRole",[]];
+                if (count _role==2) then {
+                    _role params ["_verb","_field"];
+                    private _label=if (_verb=="collect") then {["Collect workshop spares","Collect clinic fuel"] select (_field=="clinic")} else {["Hand over workshop spares","Hand over clinic fuel"] select (_field=="clinic")};
+                    _target addAction [_label,_send,[_verb,"priorities"],4,true,true,"",
+                        "[_target,_this] call AFW_fnc_freightAction",4];
+                    _target setVariable ["AFW_localFreightAction",true];
+                };
+            };
+        } forEach (missionNamespace getVariable ["AFW_freightTargets",[]]);
         if (!isNull player && {player distance2D (_view get "momeaWork") < 135}) then {
             private _roles = _localProfile get "streetRoles";
             {
@@ -119,8 +132,8 @@ if (!hasInterface) exitWith {};
             };
             if (_nasuaResult in ["held", "rescued"]) then {
                 _nasuaCue = [
-                    format ["%1 held. Return to HQ, then use Tab > Game Options > Persistent Save. Use Revisit the %1 workshop at HQ after reloading.", _workshop],
-                    format ["Crew rescued, yard conceded. Return to HQ, then use Tab > Game Options > Persistent Save. Use Visit the %1 refuge at HQ after reloading.", _workshop]
+                    format ["%1 held. Return to HQ, then use Tab > Game Options > Persistent Save. The workshop and its offroad are marked on your map.", _workshop],
+                    format ["Crew rescued, yard conceded. Return to HQ, then use Tab > Game Options > Persistent Save. The survivors are marked at the refuge.", _workshop]
                 ] select (_nasuaResult == "rescued");
             };
             if (_nasuaCue != _lastNasuaCue && {_nasuaCue != ""}) then { systemChat _nasuaCue };
@@ -238,6 +251,12 @@ if (!hasInterface) exitWith {};
                 };
             };
         };
+        // A host can cease to be alone while a native display stays open.
+        if (!isNull (findDisplay 77211)) then {
+            ((findDisplay 77211) displayCtrl 1714) ctrlShow (call AFW_fnc_soloTools);
+            if ((uiNamespace getVariable ["AFW_opsMode",""])=="solo" && {!(call AFW_fnc_soloTools)}) then {["operations"] call AFW_fnc_opsMenu};
+        };
+        if (!isNull (findDisplay 77210)) then {((findDisplay 77210) displayCtrl 77412) ctrlShow (call AFW_fnc_soloTools)};
         call AFW_fnc_hud;
         sleep 1;
     };

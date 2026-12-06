@@ -5,7 +5,13 @@ if (_index < 0) exitWith {};
 private _row = (uiNamespace getVariable ["AFW_opsRows",[]]) param [_index,[]];
 if (_row isEqualTo []) exitWith {};
 _row params ["","","_operation","_id"];
+private _available=[uiNamespace getVariable ["AFW_opsMode","operations"]] call AFW_fnc_opsOptions;
+if (!(_row in _available)) exitWith {
+    systemChat "The dispatch book has changed. Review the current entry.";
+    [uiNamespace getVariable ["AFW_opsMode","operations"]] call AFW_fnc_opsMenu;
+};
 closeDialog 0;
+if (_id=="tablet") exitWith {["tablet"] call AFW_fnc_opsMenu};
 if (_id == "localMap") exitWith {[(AFW_board # 1) get (["delivery","momeaArea"] select (_operation == "road"))] call AFW_fnc_locate};
 if (_id == "supplierUI") exitWith {[_operation] spawn AFW_fnc_supplierView};
 if (isServer && {local player}) then {

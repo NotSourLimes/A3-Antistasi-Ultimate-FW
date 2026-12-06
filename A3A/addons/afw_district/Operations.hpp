@@ -74,6 +74,7 @@ class AFW_Operations {
             linespacing = 1;
         };
         class Choose : Contracts {
+            idc = 1713;
             y = "safeZoneY + safeZoneH * 0.746";
             text = "Choose";
             action = "call AFW_fnc_opsSelect";
@@ -85,6 +86,7 @@ class AFW_Operations {
             action = "['tablet'] call AFW_fnc_opsMenu";
         };
         class Solo : Liaison {
+            idc = 1714;
             y = "safeZoneY + safeZoneH * 0.746";
             text = "Solo test tools";
             action = "['solo'] call AFW_fnc_opsMenu";

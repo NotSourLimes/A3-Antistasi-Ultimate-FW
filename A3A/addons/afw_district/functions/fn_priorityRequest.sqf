@@ -8,7 +8,8 @@ private _choice=_p get "choice";
 private _busy=AFW_state get "active" != "" || {count ((AFW_state get "campaign") get "active")>0};
 if (_busy && {_action in ["clinic","yard","reliefYard","reliefClinic"]}) exitWith {"Finish your current field job before taking another load."};
 if (_action == "stage") exitWith {
-    if (_solo && {_hq} && {_choice == ""}) then {_p set ["wait",0]};
+    if (!_solo || {!_hq} || {_choice!=""}) exitWith {"Staging is unavailable here."};
+    _p set ["wait",0];
     "Open Field contracts and choose which district to cover. Staging reserves nothing."
 };
 if (_action in ["yard","clinic","pass","auto"]) exitWith {

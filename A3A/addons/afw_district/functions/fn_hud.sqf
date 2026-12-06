@@ -29,7 +29,11 @@ private _duty = switch (_job) do {
     case "nasua": {format ["%1 defence", _view get "workshopName"]};
     default { (_view get "campaign") # 3 };
 };
-if (_duty == "") then { _duty = "No active contract" };
+if (_duty=="") then {
+    _duty=switch ((_view getOrDefault ["priorities",[]]) param [1,""]) do {
+        case "clinic":{"Ouméré fuel delivery"}; case "yard":{"Nasua workshop assignment"}; default {"No active contract"};
+    };
+};
 private _unread = (_view getOrDefault ["deskCount", 0]) > (uiNamespace getVariable ["AFW_deskRead", 0]);
 private _txn = _view getOrDefault ["lastTxn", []];
 private _previous = uiNamespace getVariable ["AFW_hudTxn", _txn param [0, ""]];

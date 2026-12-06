@@ -24,6 +24,9 @@ class CfgFunctions {
             class acceptJob {};
             class clinicRefill {};
             class priorityRoad {};
+            class freightAction {};
+            class contractRows {};
+            class soloTools {};
             class prioritySites {};
             class priorityRequest {};
             class priorityTick {};

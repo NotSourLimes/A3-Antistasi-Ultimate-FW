@@ -5,7 +5,7 @@ private _teams = _campaign get "teams";
 private _districts = _campaign get "districts";
 private _closed = _campaign get "closed";
 private _applied = _campaign get "applied";
-private _idle = count _active == 0 && {AFW_state get "active" == ""};
+private _idle = count _active == 0 && {AFW_state get "active" == ""} && {(AFW_state getOrDefault ["priorities",createHashMap]) getOrDefault ["field",""] == ""};
 private _actions = [];
 private _map = [];
 private _lines = [];

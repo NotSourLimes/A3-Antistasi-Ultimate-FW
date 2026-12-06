@@ -2,7 +2,7 @@
 <Project name="Antistasi Future Warfare">
   <Package name="IslandCampaign">
     <Key ID="STR_AFW_R09_TITLE"><Original>Antistasi Future Warfare | PMC field orders</Original></Key>
-    <Key ID="STR_AFW_R09_WELCOME"><Original>Choose your contract at the operations board beside Petros. A dated radio report tells you what the station knew then. A district handover leaves the local police on duty. Return to within 50 m of HQ to use Persistent Save.</Original></Key>
+    <Key ID="STR_AFW_R09_WELCOME"><Original>At the map beside Petros, open Field contracts. Open field tablet follows your assignment. Use the HQ arsenal for campaign equipment. Save within 50 m of HQ through Tab → Game Options → Persistent Save.</Original></Key>
     <Key ID="STR_AFW_R06_NO_JOB"><Original>No field job selected</Original><English>No field job selected</English></Key>
     <Key ID="STR_AFW_R06_PICK_JOB"><Original>Use the board beside Petros to choose a contract. Mark HQ to find the board.</Original><English>Use the board beside Petros to choose a contract. Mark HQ to find the board.</English></Key>
     <Key ID="STR_AFW_R06_MOMEA_DROP"><Original>Walk to the Momea work-order drop and pause where Mika Nali can see the papers. Keep your weapon lowered.</Original><English>Walk to the Momea work-order drop and pause where Mika Nali can see the papers. Keep your weapon lowered.</English></Key>

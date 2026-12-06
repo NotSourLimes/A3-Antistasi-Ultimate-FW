@@ -122,6 +122,9 @@ if (AFW_state get "active" == "nasua" && {AFW_state get "nasua" == "contact"}) t
 };
 private _freight=call AFW_fnc_priorityView;
 _view set ["priorities",_freight];
+private _lantern=(_campaign get "teams") get "Lantern Liaison";
+_view set ["dispatchVanFree",_lantern # 0=="" && {_lantern # 2==""} && {_turn isEqualTo []}];
+_view set ["pumpOperating",(_depotReceipt param [3,""])=="operating"];
 _view set ["bookingContact",(AFW_profile get "streetIds") # 1];
 if (_freight isNotEqualTo [] && {_freight # 0!=""}) then {
     if (_transportStatus=="available" && {_freight # 5!="received"}) then {_view set ["transportStatus","waiting for Nasua spares"]};

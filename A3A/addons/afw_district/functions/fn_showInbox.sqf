@@ -3,7 +3,7 @@ if (isRemoteExecuted && {remoteExecutedOwner != 2}) exitWith {};
 if (!isRemoteExecuted && {!isServer}) exitWith {};
 
 params ["_status", ["_observed", []], ["_area", []], ["_summary", ""], ["_state", ""],
-    ["_station", ""], ["_enquiry", ""], ["_updates", []], ["_district", []], ["_street", []], ["_campaign", []]];
+    ["_station", ""], ["_enquiry", ""], ["_updates", []], ["_district", []], ["_street", []], ["_campaign", []],["_history",false]];
 if (!createDialog "AFW_FieldInbox") exitWith {};
 uiNamespace setVariable ["AFW_deskRead", (AFW_board # 1) getOrDefault ["deskCount", 0]];
 
@@ -23,7 +23,7 @@ private _body = switch (_status) do {
         _cards joinString "<br/><br/>"
     };
     case "waiting": {"The station is relaying its dispatch summary."};
-    default {"Receiver authorised. No dispatch summary received."};
+    default {if ((AFW_board # 1) get "relayOrdered") then {"Station receiver: Awaiting a dispatch summary."} else {"Station reports are available through the supplier’s dispatch receiver."}};
 };
 if (_district isNotEqualTo []) then {
     _district params ["_site", "_position", "_date", "_notice"];
@@ -47,27 +47,35 @@ if (_street isNotEqualTo []) then {
 if (_campaign isNotEqualTo []) then {
     _body = "<t color='#9db8ac'>DISTRICT OPERATIONS</t><br/>" + (_campaign joinString "<br/>") + "<br/><br/>" + _body;
 };
-private _route = (AFW_board # 1) get "fieldRoute";
-private _approach = if ((_route # 1) isEqualTo []) then {""} else {
-    format [localize "STR_AFW_R06_TABLET_APPROACH",mapGridPosition (_route # 1)]
-};
-_body = format ["<t color='#c7d9c0'>%1</t><br/>%2<br/>%3<br/>%4<br/><br/>%5",
-    format [localize "STR_AFW_R06_TABLET_CURRENT",_route # 2],_route # 3,_approach,
-    localize "STR_AFW_R06_TABLET_TRAVEL_NOTE",_body];
 private _board = AFW_board # 1;
+private _route=_board get "fieldRoute";
 private _after = _board getOrDefault ["depotAfter",[]];
 if (_after isNotEqualTo [] && {(_board getOrDefault ["postDestination",[]]) isNotEqualTo []}) then {
     _body = format ["<t color='#b5e1ce'>Clinic pump running</t><br/>Last update %1 · %2<br/>Next: %5<br/>Eastern post · %3<br/><br/>%4",format ["%1:%2",_after # 1 # 3,(["","0"] select (_after # 1 # 4 < 10)) + str (_after # 1 # 4)],_after # 0,_after # 2,_body,_route # 3];
 };
-private _cue = _board getOrDefault ["workCue",[]];
-if (_cue isNotEqualTo [] && {!(_cue # 7)}) then {
-    private _stamp = if (_cue # 4 isEqualTo []) then {"live"} else {format ["%1:%2",_cue # 4 # 3,(["","0"] select (_cue # 4 # 4 < 10)) + str (_cue # 4 # 4)]};
-    private _work = if (_cue # 2 < 0) then {""} else {format [" · %1/%2",_cue # 2,_cue # 3]};
-    _body = format ["<t color='#b5e1ce'>%1 · Last update %3</t><br/>%4%5<br/><br/>%6",_cue # 0,_cue # 5,_stamp,_cue # 1,_work,_body];
-};
 private _freight=_board getOrDefault ["priorities",[]];
+private _reports="";
 if (_freight isNotEqualTo [] && {_freight # 0!=""}) then {
-    _body="<t color='#b5e1ce'>District dispatch · Nasua and Ouméré</t><br/>"+((_freight # 4) joinString "<br/>")+"<br/><br/>"+_body;
+    _reports="<t color='#b5e1ce'>District dispatch · Nasua and Ouméré</t><br/>"+((_freight # 4) joinString "<br/>")+"<br/><br/>";
+};
+_body=_reports+_body;
+private _display=findDisplay 77210;
+(_display displayCtrl 77412) ctrlShow (call AFW_fnc_soloTools);
+private _switch=_display displayCtrl 77413;
+_switch ctrlSetText (["District dispatch","Assignment"] select _history);
+_switch buttonSetAction (["['dispatch'] call AFW_fnc_opsMenu","['tablet'] call AFW_fnc_opsMenu"] select _history);
+if (!_history) then {
+    private _cue=_board getOrDefault ["workCue",[]];
+    private _work="";
+    private _next=_route # 3;
+    if (_cue isNotEqualTo [] && {!(_cue # 7)}) then {
+        _next=_cue # 1;
+        if (_cue # 2>=0) then {_work=format [" · %1/%2",_cue # 2,_cue # 3]};
+    };
+    private _active=_board get "active"!="" || {_board get "campaignBusy"} || {(_freight param [1,""])!=""};
+    private _heading=if (_active) then {"Current assignment"} else {"Field desk"};
+    private _grid=if ((_route # 0) isEqualTo []) then {""} else {format [" · grid %1",mapGridPosition (_route # 0)]};
+    _body=format ["<t color='#b5e1ce'>%1 · %2%3</t><br/>%4%5<br/><br/>%6",_heading,_route # 2,_grid,_next,_work,_body];
 };
 private _mark = (findDisplay 77210) displayCtrl 77411;
 if ((_board getOrDefault ["postDestination",[]]) isNotEqualTo []) then {_mark ctrlSetText "Mark post"};

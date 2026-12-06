@@ -2,7 +2,7 @@
 params ["_job"];
 private _campaign = AFW_state get "campaign";
 if (!isServer || {isRemoteExecuted} || {!(_job in ["momea","nasua"])}) exitWith {false};
-if (AFW_state get "active" != "" || {AFW_state get _job != "offered"} || {count (_campaign get "active") != 0}) exitWith {false};
+if ((AFW_state getOrDefault ["priorities",createHashMap]) getOrDefault ["field",""] != "" || {AFW_state get "active" != ""} || {AFW_state get _job != "offered"} || {count (_campaign get "active") != 0}) exitWith {false};
 if (_job == "nasua" && {((_campaign get "districts") get (AFW_campaignWorld # 0 # 0)) get "status" != "operating"}) exitWith {false};
 if (_job == "nasua" && {private _watch = (_campaign get "teams") get "Harbour Watch"; _watch # 0 != "" || {_watch # 2 != ""}}) exitWith {false};
 if (_job == "nasua") then {

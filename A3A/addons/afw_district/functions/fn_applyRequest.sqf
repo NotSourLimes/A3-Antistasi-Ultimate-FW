@@ -1,7 +1,7 @@
 // The transport records the sender. Every transaction rechecks the requester.
 if (!isServer || {isNil "AFW_state"} || {isRemoteExecuted} ||
     {!(missionNamespace getVariable ["serverInitDone", false])}) exitWith {};
-params ["_actor", "_operation", "_id", "_sender"];
+params ["_actor", "_operation", "_id", "_sender",["_target",objNull]];
 private _listenHost = hasInterface && {_actor == player} && {local _actor};
 if (_sender <= 0 || {isNull _actor} || {_sender != owner _actor} || {!isPlayer _actor} ||
     {!_listenHost && {getPlayerUID _actor == ""}} || {side group _actor != teamPlayer} || {!alive _actor} ||
@@ -16,6 +16,7 @@ if (_id == "sponsor" && {_operation == "respawn"}) exitWith {
 };
 if (_id == "priorities") exitWith {
     private _solo=_listenHost && {missionNamespace getVariable ["AFW_SoloTest",false]} && {count (allPlayers - entities "HeadlessClient_F")==1};
+    if (_operation in ["collect","deliver"] && {!([_target,_actor,_operation] call AFW_fnc_freightAction)}) exitWith {};
     private _reply=[_operation,_actor,_solo] call AFW_fnc_priorityRequest;
     if (_reply!="") then {_reply remoteExecCall ["systemChat",_sender]};
     call AFW_fnc_orders;
@@ -108,7 +109,7 @@ private _workshopName = AFW_profile get "workshopName";
 if !(_job in ["momea", "nasua"]) exitWith {};
 private _active = AFW_state get "active";
 private _phase = AFW_state get _job;
-if (_operation == "inbox") exitWith {
+if (_operation in ["inbox","dispatchInbox"]) exitWith {
     if (_job == "momea") then {
         private _inbox = [AFW_state] call AFW_fnc_dispatchSummary;
         _inbox resize 8;
@@ -118,7 +119,7 @@ if (_operation == "inbox") exitWith {
         private _street = if (_current < 0) then {[]}
             else {[_notes get (_service + "-" + (["opened", "deferred", "dispatch", "queued"] # _current)),
                 _notes get (_service + "-account")]};
-        _inbox append [+(AFW_state get "districtTurn"), _street, (call AFW_fnc_campaignView) # 0];
+        _inbox append [+(AFW_state get "districtTurn"), _street, (call AFW_fnc_campaignView) # 0,_operation=="dispatchInbox"];
         if (_listenHost) then {
             _inbox call AFW_fnc_showInbox;
         } else {

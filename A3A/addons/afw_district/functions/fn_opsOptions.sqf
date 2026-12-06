@@ -3,34 +3,21 @@ params ["_mode"];
 private _board = AFW_board # 1;
 private _active = _board get "active";
 private _atHQ = player distance2D mapX <= 7;
-private _solo = isServer && {missionNamespace getVariable ["AFW_SoloTest",false]} &&
-    {count (allPlayers - entities "HeadlessClient_F") == 1};
-private _rows = [];
+private _solo = call AFW_fnc_soloTools;
+private _rows = if (_mode=="operations") then {[_board,_atHQ] call AFW_fnc_contractRows} else {[]};
 private _add = {
     params ["_name","_code","_channel",["_why",""]];
     _rows pushBack [_name,_why,_code,_channel];
 };
-private _busy = _active != "" || {_board get "campaignBusy"};
+private _busy = _active != "" || {_board get "campaignBusy"} || {((_board getOrDefault ["priorities",[]]) param [1,""])!=""};
 private _freight=_board getOrDefault ["priorities",[]];
 if (_freight isNotEqualTo []) then {
-    _freight params ["_choice","_field","_leg","_route","","_yard","_clinic","_motor","_destination","_bay"];
-    if (_atHQ && {_mode=="operations"} && {_choice==""}) then {
-        if (!_busy) then {
-            ["Cover Nasua · send Lantern to the clinic","yard","priorities","Take the yard defence if contested. Sela and Koa take the fuel van east. Offroad bookings wait for the workshop."] call _add;
-            ["Carry clinic fuel · send Lantern to Nasua","clinic","priorities","Carry the reserve can from the depot bay to the roadside clinic. Lantern takes the workshop spares."] call _add;
-        };
-        ["Leave both calls to Sela","pass","priorities","One van can make one delivery. Sela gives a running clinic pump priority, otherwise she sends the workshop spares."] call _add;
-    };
+    private _choice=_freight # 0;
+    private _clinic=_freight # 6;
+    private _bay=_freight # 9;
+
     if (_atHQ && {_solo} && {_mode=="solo"} && {_choice==""}) then {
         ["Stage district priorities","stage","priorities","Restart the dispatch decision window. Choose either call under Field contracts."] call _add;
-    };
-    if (_atHQ && {_mode=="operations"} && {_choice!=""} && {!_busy} && {_field==""}) then {
-        if (_yard=="waiting" && {_destination!="yard" || {!(_motor in ["queued","travelling"])}}) then {["Collect the reserve workshop spares","reliefYard","priorities"] call _add};
-        if (_clinic=="waiting" && {_destination!="clinic" || {!(_motor in ["queued","travelling"])}}) then {["Collect the reserve clinic fuel","reliefClinic","priorities"] call _add};
-    };
-    if (_mode=="field" && {_route isNotEqualTo []} && {player distance2D (_route # 0)<9}) then {
-        if (_leg=="collect") then {[["Collect workshop spares","Collect clinic fuel"] select (_field=="clinic"),"collect","priorities"] call _add};
-        if (_leg=="carry") then {[["Hand over workshop spares","Hand over clinic fuel"] select (_field=="clinic"),"deliver","priorities"] call _add};
     };
     if (_mode=="field" && {_choice!=""} && {(nearestObjects [player,["Man"],9]) findIf {_x getVariable ["AFW_actorId",""]==(_board get "bookingContact")}>=0}) then {["Ask Toma about workshop bookings","bookings","street"] call _add};
     if (_mode=="field" && {_choice!=""} && {player distance2D _bay<=12}) then {["Check clinic receiving book","observe","priorities"] call _add};
@@ -44,7 +31,7 @@ if (_mode == "operations" && {_atHQ}) then {
         ["Accept Nasua defence (armed)","accept","nasua","Protect the mechanics while they repair the workshop offroad. If the yard falls, take the crew to the refuge."] call _add;
     };
 };
-if (_mode in ["operations","field"] && {_board get "servicePhase" != ""}) then {
+if (_mode == "field" && {_board get "servicePhase" != ""}) then {
     ["Locate Momea service road","road","localMap","The workshop expects an occupation truck. Mark the reported road. From the field you can observe it, report a sighting, or intervene."] call _add;
 };
 if (_mode == "field" && {_board get "servicePhase" in ["delivery","patrol"]}) then {

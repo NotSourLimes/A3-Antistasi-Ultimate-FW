@@ -83,9 +83,16 @@ class AFW_FieldInbox {
             action = "['mapJob'] call AFW_fnc_tabletAction";
         };
         class SoloTools : MarkHQ {
+            idc = 77412;
             y = "safeZoneY + safeZoneH * 0.756";
             text = "Solo test tools";
             action = "['solo'] call AFW_fnc_opsMenu";
+        };
+        class Dispatch : SoloTools {
+            idc = 77413;
+            x = "safeZoneX + safeZoneW * 0.5 - safeZoneH * 0.06";
+            text = "District dispatch";
+            action = "['dispatch'] call AFW_fnc_opsMenu";
         };
         class Close : MarkHQ {
             x = "safeZoneX + safeZoneW * 0.5 + safeZoneH * 0.23";
