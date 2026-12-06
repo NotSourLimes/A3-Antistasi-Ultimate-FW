@@ -15,20 +15,30 @@ private _team=(_campaign get "teams") get "Lantern Liaison";
 private _run=AFW_state get "serviceRun";
 if (count _run==0) then {_run=_p getOrDefault ["motorPool",createHashMapFromArray [["assignment",""]],true]};
 private _dest=_p get "destination";
-if (_p get "motor"=="queued") then {
+private _road=AFW_state getOrDefault ["roadDuty",createHashMap];
+private _held=_dest=="yard" && {_road getOrDefault ["control",""]=="held"};
+if (_held && {_p get "motor"=="queued"} && {!(_road get "booking")}) then {_road set ["booking",true]};
+if (_p get "motor"=="queued" && {_road getOrDefault ["booking",false]} && {_p get "yard"=="received"}) then {_p set ["motor","covered"]};
+if (_p get "motor"=="queued" && {!_held}) then {
     if (_team # 0=="" && {_team # 2==""} && {AFW_state get "districtTurn" isEqualTo []}) then {
         _team set [2,"district-freight"]; _p set ["motor","travelling"];
         diag_log format ["[AFW] District reservation | Lantern Liaison | LR CL01 | %1",_dest];
         _p set ["dispatchNote",format ["%1 · Sela Manu: Koa and I have LR CL01 for %2. We are free when the load is signed in.",[daytime,"HH:MM"] call BIS_fnc_timeToString,["Nasua workshop spares","Ouméré clinic fuel"] select (_dest=="clinic")]];
     } else {
-        if ((_p getOrDefault ["busyTicks",0])>=60) then {
+        if ((_p getOrDefault ["busyTicks",0])>=60 && {!(_road getOrDefault ["booking",false])}) then {
             _p set ["motor","interrupted"];
             diag_log format ["[AFW] District reservation delayed | %1 | existing ticket %2",_dest,_team # 2];
             _p set ["dispatchNote","Sela Manu: Our existing duty still needs us. The reserve load is available to the PMC at HQ."];
-        } else {_p set ["busyTicks",(_p getOrDefault ["busyTicks",0])+1]};
+        } else {if !(_road getOrDefault ["booking",false]) then {_p set ["busyTicks",(_p getOrDefault ["busyTicks",0])+1]}};
     };
 };
+if (_held && {_p get "motor"=="queued"} && {_team # 0=="" && {_team # 2==""}} && {_run getOrDefault ["assignment",""]=="" || {_run getOrDefault ["dutyFinished",false]}} && {AFW_state get "districtTurn" isEqualTo []}) then {
+    [_run,_players,_team,_dest] call AFW_fnc_liaisonDuty;
+};
 if (_p get "motor"=="travelling" && {_team # 2=="district-freight"}) then {
+    [_run,_players,_team,_dest] call AFW_fnc_liaisonDuty;
+};
+if (_road getOrDefault ["booking",false] && {_p get "motor"=="arrived"} && {_team # 0=="" && {_team # 2==""}} && {_run getOrDefault ["assignment",""]=="" || {_run getOrDefault ["dutyFinished",false]}} && {AFW_state get "districtTurn" isEqualTo []}) then {
     [_run,_players,_team,_dest] call AFW_fnc_liaisonDuty;
 };
 if (_p get "leg"=="defence") then {

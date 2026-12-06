@@ -17,6 +17,14 @@ if (_case isNotEqualTo []) then {
         if (_receipt=="people" && {_stage=="closed"}) then {_rows pushBack ["Recover Miri's collection van","Ema: Miri made it home. Bring NAS 14 back from its last known stop to reopen the workshop fuel service.","recover","overdue","Take recovery"]};
     };
 };
+private _road=_board getOrDefault ["roadDuty",[]];
+if (_atHQ && {!_busy} && {_road param [0,""]=="held"} && {_dispatch isNotEqualTo []} &&
+    {_dispatch # 0=="" || {_dispatch # 8=="yard" && {_dispatch # 5=="waiting"} && {_dispatch # 7=="queued"}}}) then {
+    private _booking=if (_road # 5) then {"LR CL01 is booked to carry our spares."} else {"I can book LR CL01 to carry our spares from La Rochelle."};
+    _rows pushBack ["Open the road to Nasua","Sela Manu: "+_booking+" The post has been using the turning beside Nasua workshop. Go to the turning and get the approach open so I can send Koa with the load.","field","roadDuty","Take contract"];
+    _rows pushBack ["Observe the Nasua turning","Sela Manu: Go to the turning beside Nasua workshop. Get eyes on the patrol and call me from Local actions. I'll hold the load here on your word.","observe","roadDuty","Take observation"];
+    _rows pushBack ["Leave the Nasua run with Sela","Sela Manu: I'll keep the load booked. Koa and I can cover another district call while we wait. Come back here when you're ready.","defer","roadDuty","Leave with Sela"];
+};
 if (_busy) then {
     private _cue=_board getOrDefault ["workCue",[]];
     private _instruction=if (_cue isEqualTo []) then {_route # 3} else {_cue # 1};

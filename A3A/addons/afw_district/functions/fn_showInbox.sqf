@@ -25,6 +25,10 @@ private _body = switch (_status) do {
     case "waiting": {"The station is relaying its dispatch summary."};
     default {if ((AFW_board # 1) get "relayOrdered") then {"Station receiver: Awaiting a dispatch summary."} else {"Station reports are available through the supplier’s dispatch receiver."}};
 };
+private _road=(AFW_board # 1) getOrDefault ["roadDuty",[]];
+if (_road isNotEqualTo []) then {
+    _body="NASUA SPARES · SELA MANU<br/>"+(_road # 3)+"<br/>"+((_road # 4) joinString "<br/>")+"<br/><br/>"+_body;
+};
 private _collection=(AFW_board # 1) getOrDefault ["overdue",[]];
 if (_collection isNotEqualTo [] && {(_collection # 2) isNotEqualTo []}) then {
     _body="<t color='#9db8ac'>NASUA COLLECTION BOOK · NAS 14</t><br/>"+((_collection # 2) joinString "<br/>")+"<br/>"+((_collection # 7) # 1)+"<br/><br/>"+_body;

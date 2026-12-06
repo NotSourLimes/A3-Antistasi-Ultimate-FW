@@ -1,5 +1,5 @@
 // Keep one reservation per named team and one assignment per roster entry.
-params ["_operation","_kind",["_limit",0]];
+params ["_operation","_kind",["_limit",0],["_objects",AFW_campaignObjects]];
 private _campaign = AFW_state get "campaign";
 private _districtId = _operation get "district";
 private _id = _operation get "id";
@@ -25,7 +25,7 @@ if (_kind == "reserve") exitWith {
     private _entry = _post get _x;
     if (isNil "_entry" || {_entry # 2 != _id}) then { continue };
     private _state = (_operation get "actors") get _x;
-    private _unit = AFW_campaignObjects getOrDefault [_x,objNull];
+    private _unit = _objects getOrDefault [_x,objNull];
     private _alive = if (isNull _unit) then {_state # 5} else {alive _unit};
     private _damage = if (isNull _unit) then {_state # 4} else {damage _unit};
     if (!_alive) then { _entry set [0,"lost"] };

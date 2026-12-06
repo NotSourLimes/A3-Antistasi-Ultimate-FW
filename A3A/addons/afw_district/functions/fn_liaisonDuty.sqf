@@ -29,7 +29,7 @@ if (!_near && {!isNull _lead}) then {
         _run set ["clinicHeading",getDir _car];
         private _hits=getAllHitPointsDamage _car;
         if (count _hits==3) then {_run set ["clinicHits",[_hits # 0,_hits # 2]]};
-        if (_linked && {driver _car!=_lead || {_ids findIf {vehicle (AFW_objects getOrDefault [_x,objNull])!=_car}>=0}}) then {_run set ["freightRouteFailed",true];_run set ["freightReason","crew separated from vehicle at simulation handover"]};
+        if (_linked && {_moving} && {driver _car!=_lead || {_ids findIf {vehicle (AFW_objects getOrDefault [_x,objNull])!=_car}>=0}}) then {_run set ["freightRouteFailed",true];_run set ["freightReason","crew separated from vehicle at simulation handover"]};
     };
     {
         private _unit=AFW_objects getOrDefault [_x,objNull];
