@@ -29,6 +29,15 @@ private _loadout = [
     [_uniform,[[_medical,2],[_pMag,2,_pRounds]]],[_vest,[[_mag,5,_rounds]]],_bag,_helmet,"",[],
     ["ItemMap","ItemGPS",_radio,"ItemCompass","ItemWatch","NVGoggles"]
 ];
+private _draft = _issue param [5,[]];
+if (count _draft == 10 && {_reason in ["fresh player","respawn","HQ reissue"]}) exitWith {
+    private _resolved = [_draft,_issue,_loadout] call AFW_fnc_resolveDraft;
+    if (_reason == "HQ reissue" && {backpack _unit != ""}) then {_resolved set [5,_bag]};
+    _unit setUnitLoadout _resolved;
+    private _exact = getUnitLoadout _unit isEqualTo _resolved;
+    diag_log format ["[AFW] PMC Field Draft | %1 | matched resolved kit %2",_reason,_exact];
+    _exact
+};
 _unit setUnitLoadout _loadout;
 private _ok = primaryWeapon _unit == _rifle && {handgunWeapon _unit == _pistol} &&
     {_mag in primaryWeaponMagazine _unit} && {_pMag in handgunMagazine _unit} &&

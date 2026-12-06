@@ -27,6 +27,7 @@ class CfgFunctions {
             class overdueWorld {};
             class overdueRequest {};
             class overdueView {};
+            class workshopDesk {};
             class overdueSnapshot {};
             class freightAction {};
             class contractRows {};
@@ -38,6 +39,7 @@ class CfgFunctions {
             class fieldIssue {};
             class restoreIssue {};
             class fittingDraft {};
+            class resolveDraft {};
             class rhsReady {};
             class openLedger {};
             class postCredits {};

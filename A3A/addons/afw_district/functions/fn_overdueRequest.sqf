@@ -31,6 +31,7 @@ if (_action in ["take","delegate","recover"]) exitWith {
 private _role=_target getVariable ["AFW_collectionRole",""];
 if (isNull _target || {!alive _target} || {_actor distance _target>8} || {!isNull objectParent _actor} ||
     {AFW_overdueObjects getOrDefault [_role,objNull]!=_target}) exitWith {"Approach the named person or the signed collection book."};
+if (_action=="spares" && {_role=="mechanic"}) exitWith {["workshopDeliver",_actor,false,_target] call AFW_fnc_priorityRequest};
 if (_action=="ask" && {_role=="clerk"} && {_stage=="clerk"}) exitWith {
     ["witness","Ema: Miri Varo signed out NAS 14 for a parts collection. Ask Niko about the van. He works here by day and stays at the mechanics' refuge after closing. My book has the delivery address."] call _note
 };
@@ -66,6 +67,6 @@ if (_action=="fuel" && {_role=="book"} && {_c get "receipt"=="both"} && {!(_c ge
     ["closed","Workshop book: The reserve from NAS 14 was issued. No refill remains."] call _note
 };
 if (_action=="read" && {_role in ["book","clerk","mechanic"]}) exitWith {
-    (_c get "reports") param [(count (_c get "reports")-1) max 0,"Ema: I need someone to bring our mechanic home. The HQ contracts desk has my request."]
+    (call AFW_fnc_workshopDesk) # 1
 };
 "That entry in the collection book has changed."

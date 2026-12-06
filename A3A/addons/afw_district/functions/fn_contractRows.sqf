@@ -11,7 +11,7 @@ if (_case isNotEqualTo []) then {
     if (_trip isNotEqualTo []) then {_busy=true};
     if (_atHQ && {!_busy}) then {
         if (_stage in ["offered","delegated"]) then {
-            _rows pushBack ["Overdue at Nasua","Ema, Nasua workshop clerk: Miri missed her return check-in. Meet me at the workshop desk and help bring her home. If you pass, the station will check the collection book when its officers are free.","take","overdue","Take collection"];
+            _rows pushBack ["Overdue at Nasua","Ema, Nasua workshop clerk: Miri missed her check-in. Meet me at Nasua workshop and bring her home so she can take spares here again. Our reserve fuel is in her van. If you pass, the station will check her last stop when free.","take","overdue","Take collection"];
             if (_stage=="offered") then {_rows pushBack ["Ask the station to check","Ema: The desk can check the last signed stop. Someone still has to bring Miri home.","delegate","overdue","Call station"]};
         };
         if (_receipt=="people" && {_stage=="closed"}) then {_rows pushBack ["Recover Miri's collection van","Ema: Miri made it home. Bring NAS 14 back from its last known stop to reopen the workshop fuel service.","recover","overdue","Take recovery"]};

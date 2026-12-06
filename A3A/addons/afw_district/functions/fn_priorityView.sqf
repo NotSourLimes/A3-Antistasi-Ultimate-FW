@@ -9,6 +9,10 @@ if (_field!="" && {_leg in ["collect","carry"]}) then {
     private _target=AFW_prioritySites get _field;
     private _label=["Nasua mechanics' refuge","Ouméré roadside clinic"] select _clinic;
     private _verb=["Give the parts case to the receiving clerk at the Nasua refuge.","Give the fuel can to the receiving clerk at the roadside clinic."] select _clinic;
+    if (!_clinic && {_leg=="carry"} && {(call AFW_fnc_workshopDesk) # 0}) then {
+        _target=((AFW_state get "anchors") get "yard") getPos [15,100];
+        _label="Nasua workshop desk";_verb="Hand the spares to Miri at the workshop desk. The refuge clerk also takes them.";
+    };
     if (_leg=="collect") then {
         _target=_p getOrDefault ["packagePos",AFW_prioritySites get (["parts","fuel"] select _clinic)];
         _label=["Workshop spares pickup","Ouméré depot bay"] select _clinic;
