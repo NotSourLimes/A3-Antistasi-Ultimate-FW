@@ -15,6 +15,7 @@ Arguments:
 FIX_LINE_NUMBERS()
 
 params ["_mrkDest", "_mrkOrigin", "_maxWaves"];
+if (missionNamespace getVariable ["AFW_DistrictPilot", false]) exitWith {};
 
 Info_3("Creating waved attack against %1 from %2 with %3 waves",_mrkDest,_mrkOrigin,_maxWaves);
 

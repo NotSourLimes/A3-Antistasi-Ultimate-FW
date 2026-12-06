@@ -1,0 +1,121 @@
+// Read the published board once. Every state-changing action revalidates on the server.
+params ["_mode"];
+private _board = AFW_board # 1;
+private _active = _board get "active";
+private _atHQ = player distance2D mapX <= 7;
+private _solo = isServer && {missionNamespace getVariable ["AFW_SoloTest",false]} &&
+    {count (allPlayers - entities "HeadlessClient_F") == 1};
+private _rows = [];
+private _add = {
+    params ["_name","_code","_channel",["_why",""]];
+    _rows pushBack [_name,_why,_code,_channel];
+};
+private _busy = _active != "" || {_board get "campaignBusy"};
+if (_mode == "operations" && {_atHQ}) then {
+    if (!_busy && {_board get "momea" == "offered"}) then {
+        ["Accept Momea enquiry","accept","momea","Take Mika Nali a utility work order and cooperate with the station if its crew visits."] call _add;
+    };
+    if (!_busy && {_board get "nasua" == "offered"} && {_board get "northOperating"}) then {
+        ["Accept Nasua defence (armed)","accept","nasua","Protect the mechanics while they repair the workshop offroad. If the yard falls, take the crew to the refuge."] call _add;
+    };
+};
+if (_mode in ["operations","field"] && {_board get "servicePhase" != ""}) then {
+    ["Locate Momea service road","road","localMap","The workshop expects an occupation truck. Mark the reported road. From the field you can observe it, report a sighting, or intervene."] call _add;
+};
+if (_mode == "field" && {_board get "servicePhase" in ["delivery","patrol"]}) then {
+    ["Report occupation service truck","sighting","service","Send the desk a sighting if you can see the truck."] call _add;
+};
+if (_mode == "liaison" && {_board get "serviceAssigned" == ""}) then {
+    ["Recommend clinic pickup","clinic","service","Lantern Liaison needs 20 resistance credits for the transport. Otherwise the team covers Nasua."] call _add;
+    ["Recommend workshop cover","yard","service","Lantern Liaison will cover Nasua on foot. The resistance retains its transport funds."] call _add;
+};
+if (_mode == "supplier") then {
+    ["View supplier and ledger","details","supplierUI","Review the team's credits, past payments and the pickup."] call _add;
+    if ((_board get "delivery") isNotEqualTo []) then {
+        ["Locate supplier offroad","offroad","localMap","Mark AFW HQ02 on the map. This leaves the vehicle and your position unchanged."] call _add;
+    };
+    if (_atHQ) then {
+        if !(_board get "contributed") then {
+            private _balance=_board get "balance";
+            private _fund=_board get "resistanceFund";
+            ["Contribute 30 to resistance transport","contribute","hq",format ["One district contribution. PMC %1 to %2. Resistance %3 to %4.",_balance,_balance-30,_fund,_fund+30]] call _add;
+        };
+        if (_board get "transportStatus" == "available") then {
+            [format ["Buy PMC offroad (%1 credits)",(_board get "prices") # 0],"confirm","supplierUI","Orders one team-owned offroad. Review the price and balance before confirming."] call _add;
+        };
+        if !(_board get "relayOrdered") then {
+            ["Buy district dispatch receiver (40 credits)","relay","hq","Receives delayed partial traffic when the station assigns its car. Also relays a confirmed arrival in Momea."] call _add;
+        };
+        if (_board get "recoverTransport") then { ["Recover stranded offroad","recoverTransport","hq","Reassigns the existing vehicle to a safe pickup. No new purchase."] call _add };
+        if (_board get "transportStatus" == "pending" && {!(_board get "supplierRecovering")}) then {
+            ["Cancel pending offroad purchase","cancelTransport","hq","Cancels the outstanding delivery and refunds its cost."] call _add;
+        };
+        ["Reissue sponsor kit","reissue","hq","Free. Replaces your equipped loadout."] call _add;
+    };
+};
+if (_mode == "solo" && {_solo}) then {
+    ["Return to HQ on foot","hq","fieldRoute","Dismount before travelling. Your vehicle stays where you left it."] call _add;
+    if ((((AFW_board # 1) get "fieldRoute") # 0) isNotEqualTo []) then {
+        ["Travel to objective","onward","fieldRoute","Moves you on foot to the safe approach. Vehicles stay where you parked them."] call _add;
+    };
+};
+if (_mode == "solo" && {_solo} && {_atHQ}) then {
+    if (!_busy && {_board get "servicePhase" != ""}) then {
+        private _closed=_board get "servicePhase" in ["completed","disabled","abandoned"];
+        [["Visit Momea service road","Revisit Momea service road"] select _closed,"serviceRoad","fieldRoute","Solo travel on foot from HQ to the village approach. Check the field tablet for the latest workshop report."] call _add;
+    };
+    if (_board get "transportStatus" == "ready at pickup") then {
+        ["Travel to supplier pickup","supplierVisit","hq","Solo shortcut. You appear on foot at the pickup, beside AFW HQ02."] call _add;
+    };
+    if ((_board get "districtDesk") isNotEqualTo []) then {
+        ["Visit the district desk","districtVisit","hq"] call _add;
+    };
+    private _nasua = (_board get "nasuaReceipt") param [1,""];
+    if (_active == "" && {_nasua in ["held","rescued"]}) then {
+        [["Revisit the Nasua workshop","Visit the Nasua refuge"] select (_nasua == "rescued"),"revisit","nasua"] call _add;
+    };
+    if (_active == "" && {_board get "momea" != "offered"}) then { ["Revisit Momea","travel","momea"] call _add };
+};
+if (_mode == "field") then {
+    if (_board get "momea" == "enquiry" && {_board get "duty" == "attending"} &&
+        {player distance2D (_board get "momeaArea") < 60}) then {
+        ["Show work order to the duty officer","explain","momea","Approach the officer on foot and show the papers."] call _add;
+    };
+    if (_active == "nasua") then {
+        private _yard = player distance2D (_board get "yard");
+        if (_yard < 28 && {_board get "secure"} && {_board get "repairTime" >= 75}) then {
+            ["Report the secured yard","secure","nasua","The mechanics have finished. Report that the coalition is holding the yard."] call _add;
+        };
+        if (_yard < 175) then { ["Call off the Nasua defence","withdraw","nasua","Ends the defence. The coalition gives up the workshop."] call _add };
+        if (_board get "nasua" == "evacuating" && {_board get "crewAtRefuge" > 0} &&
+            {player distance2D (_board get "refuge") < 32}) then {
+            ["Confirm the crew rescue","rescue","nasua","Check in with the survivors at the refuge."] call _add;
+        };
+    };
+    if ((_board get "recovery") isNotEqualTo [] && {player distance2D (_board get "recovery") < 8}) then {
+        ["Recover coalition supply cache","recovery","hq"] call _add;
+    };
+    if ((_board get "districtDesk") isNotEqualTo [] && {player distance2D (_board get "districtDesk") < 12}) then {
+        ["Speak to district liaison","districtTalk","hq"] call _add;
+    };
+};
+{
+    _x params ["_label","_code","_pos","_radius","_onlySolo",["_why",""]];
+    if (_onlySolo && {!_solo}) then {continue};
+    if (player distance2D (if (_pos isEqualTo []) then {getPosATL mapX} else {_pos}) > _radius) then {continue};
+    if (_code in ["travel","return"]) then {continue};
+    private _kind = (_code splitString "/") # 0;
+    private _list = if (_onlySolo) then {"solo"} else {
+        if (_pos isEqualTo []) then {
+            if (_kind in ["depot","recovery","council","assist"]) then {"operations"} else {"liaison"}
+        } else {"field"}
+    };
+    private _depotChoices = ["depotField","hear","fight","postpone","escort","guideDepot"];
+    private _lamiChoices = ["lead","search","inspection","papers","registration","crew","crewVehicle"];
+    private _isDepot = _board getOrDefault ["depotActive",false];
+    if (_mode == _list || {_mode == "depot" && {_kind in _depotChoices} && {_isDepot || {_kind == "depotField"}}} ||
+        {_mode == "lami" && {_kind in _lamiChoices}}) then {
+        [_label,_code,"strategy",_why] call _add;
+    };
+} forEach ((_board get "campaign") # 1);
+_rows

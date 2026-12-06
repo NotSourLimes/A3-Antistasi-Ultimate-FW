@@ -1,0 +1,234 @@
+if (!hasInterface) exitWith {};
+
+[] spawn {
+    waitUntil {
+        sleep 1;
+        !isNull player && {
+            (missionNamespace getVariable ["AFW_startError", ""]) != "" ||
+            {missionNamespace getVariable ["serverInitDone", false] && {!isNil "AFW_DistrictPilot"}}
+        }
+    };
+    private _error = missionNamespace getVariable ["AFW_startError", ""];
+    if (_error != "") exitWith { systemChat _error; hint _error; };
+    if (!AFW_DistrictPilot) exitWith {};
+    waitUntil { sleep 0.25; !isNil "AFW_board" && {!isNil "mapX"} };
+
+    systemChat localize "STR_AFW_R09_TITLE";
+    systemChat localize "STR_AFW_R09_WELCOME";
+    uiNamespace setVariable ["AFW_deskRead", 0];
+    uiNamespace setVariable ["AFW_hudDeltaUntil", 0];
+    uiNamespace setVariable ["AFW_hudTxn", nil];
+    private _send = {
+        params ["_target", "_caller", "_actionId", "_arguments"];
+        _arguments params ["_operation", "_id"];
+        if (isServer && {_caller == player} && {local _caller}) then {
+            isNil { [_caller, _operation, _id, clientOwner] call AFW_fnc_applyRequest };
+        } else {
+            [_caller, _operation, _id] remoteExecCall ["AFW_fnc_request", 2];
+        };
+    };
+    [_send] spawn AFW_fnc_campaignClient;
+    private _localProfile = [worldName] call AFW_fnc_terrainProfile;
+    private _town = _localProfile get "enquiryName";
+    private _workshop = _localProfile get "workshopName";
+    mapX addAction ["Operations board",{["operations"] call AFW_fnc_opsMenu},[],3.9,true,true,"",
+        "alive _this && {isNull objectParent _this}",7];
+
+    private _localPlayer = objNull;
+    private _actionIds = [];
+    private _lastRevision = -1;
+    private _markers = [];
+    private _lastReceipts = [];
+    private _lastJob = "";
+    private _lastDuty = "";
+    private _liaisonCount = 0;
+    private _dispatchReady = false;
+    private _lastNasuaCue = "";
+    private _lastRepairReason = "";
+    private _makeMarker = {
+        params ["_key", "_position", "_label", "_type", "_size", ["_color", "ColorIndependent"]];
+        private _marker = createMarkerLocal ["AFW_" + _key, _position];
+        _marker setMarkerColorLocal _color;
+        _marker setMarkerTextLocal _label;
+        if (_size > 0) then {
+            _marker setMarkerShapeLocal "ELLIPSE";
+            _marker setMarkerBrushLocal "Border";
+            _marker setMarkerSizeLocal [_size, _size];
+        } else {
+            _marker setMarkerTypeLocal _type;
+        };
+        _markers pushBack _marker;
+    };
+    while {true} do {
+        if (!isNull player && {player != _localPlayer}) then {
+            if (!isNull _localPlayer) then { { _localPlayer removeAction _x } forEach _actionIds };
+            _localPlayer = player;
+            _actionIds = [
+                player addAction [localize "STR_AFW_R06_TABLET_OPEN", _send, ["inbox", "momea"], 0, false, true, "",
+                    "alive _this && {side group _this == teamPlayer}"],
+                player addAction ["Evacuate the mechanics (give up the yard)", _send, ["evacuate", "nasua"], 3, true, true, "",
+                    "alive _this && {isNull objectParent _this} && {((AFW_board # 1) get 'nasua') == 'contact'} && {_this distance2D ((AFW_board # 1) get 'yard') < 45}"],
+                player addAction ["Escort workers to shelter (give up the depot)", _send, ["escort", "strategy"], 3, false, true, "",
+                    "alive _this && {isNull objectParent _this} && {private _yard = (AFW_board # 1) get 'depotUrgent'; _yard isNotEqualTo [] && {_this distance2D _yard < 125}}"]
+            ];
+        };
+
+        AFW_board params ["_revision", "_view"];
+        if (!isNull player && {player distance2D (_view get "momeaWork") < 135}) then {
+            private _roles = _localProfile get "streetRoles";
+            {
+                private _resident = _x;
+                private _id = _resident getVariable ["AFW_actorId", ""];
+                private _index = _roles findIf {_x # 0 == _id};
+                if (_index >= 0 && {!(_resident getVariable ["AFW_localStreetAction", false])}) then {
+                    _resident setVariable ["AFW_localStreetAction", true];
+                    private _names = ["Speak to Mika Nali", localize "STR_AFW_R06_MOMEA_LINA", localize "STR_AFW_R06_MOMEA_TOMA"];
+                    private _operations = ["mika","clinic","shop"];
+                    _resident addAction [_names # _index, _send, [_operations # _index,"street"], 3, true, true, "",
+                        "alive _target && {alive _this}", 8];
+                };
+            } forEach (nearestObjects [player, ["Man"], 90]);
+        };
+        if (_revision > _lastRevision) then {
+            private _job = _view get "active";
+            private _nasuaPhase = _view get "nasua";
+            private _nasuaResult = (_view get "nasuaReceipt") param [1, ""];
+            private _yardReady = (_view get "secure") && {(_view get "repairTime") >= 75};
+            private _nasuaCue = "";
+            private _repairReason = _view get "repairState";
+            if (_nasuaPhase == "contact" && {_repairReason != _lastRepairReason}) then {
+                if (_repairReason == "crew lost") then {systemChat "The mechanics are lost. Use Call off the Nasua defence."};
+                if (_repairReason == "truck lost") then {systemChat "The offroad is destroyed. Evacuate any surviving mechanics or call off the defence."};
+            };
+            _lastRepairReason = _repairReason;
+            if (_nasuaPhase == "contact" && {_yardReady}) then {
+                _nasuaCue = format ["%1 is ready. In the yard, use Sign off the secured yard.", _workshop];
+            };
+            if (_nasuaPhase == "evacuating" && {_view get "crewAtRefuge" > 0}) then {
+                _nasuaCue = "A mechanic reached the refuge. Follow the map marker and use Confirm the crew rescue.";
+            };
+            if (_nasuaResult in ["held", "rescued"]) then {
+                _nasuaCue = [
+                    format ["%1 held. Return to HQ, then use Tab > Game Options > Persistent Save. Use Revisit the %1 workshop at HQ after reloading.", _workshop],
+                    format ["Crew rescued, yard conceded. Return to HQ, then use Tab > Game Options > Persistent Save. Use Visit the %1 refuge at HQ after reloading.", _workshop]
+                ] select (_nasuaResult == "rescued");
+            };
+            if (_nasuaCue != _lastNasuaCue && {_nasuaCue != ""}) then { systemChat _nasuaCue };
+            _lastNasuaCue = _nasuaCue;
+            if (_view get "dispatchReady" && {!_dispatchReady}) then {
+                systemChat "The station dispatch summary is available. Use Open field tablet in the action menu.";
+            };
+            _dispatchReady = _view get "dispatchReady";
+            if (_view get "liaisonCount" > _liaisonCount) then {
+                systemChat "New update filed. Use Open field tablet in the action menu.";
+            };
+            _liaisonCount = _view get "liaisonCount";
+            private _duty = _view get "duty";
+            if (_duty == "attending" && {_duty != _lastDuty} && {_job == "momea"} && {_view get "momea" == "enquiry"}) then {
+                systemChat "The duty crew arrived. Approach the investigator on foot and use Show work order to the duty officer.";
+            };
+            _lastDuty = _duty;
+            if (_job != _lastJob) then {
+                _lastJob = _job;
+                if (_job == "momea") then {
+                    systemChat format ["%1 enquiry: walk to the marked work-order drop where the resident can see you. The field tablet is in your action menu.", _town];
+                };
+                if (_job == "nasua") then {
+                    systemChat format ["%1 defence: protect the mechanics until the offroad is repaired. Secure the yard or lead the crew to the refuge.", _workshop];
+                };
+            };
+            if (_lastRevision >= 0) then {
+                {
+                    private _receipt = _view get _x;
+                    if (_receipt isNotEqualTo [] && {!((_receipt # 0) in _lastReceipts)}) then {
+                        systemChat format ["%1 | %2 | %3 credits. %4", _receipt # 0, _receipt # 1, _receipt # 2, _receipt # 3];
+                    };
+                } forEach ["momeaReceipt", "nasuaReceipt"];
+            };
+            _lastReceipts = ["momeaReceipt", "nasuaReceipt"] apply { (_view get _x) param [0, ""] };
+            _lastRevision = _revision;
+            { deleteMarkerLocal _x } forEach _markers;
+            _markers = [];
+            if ((_view get "districtDesk") isNotEqualTo []) then {
+                ["districtDesk", _view get "districtDesk", "Coalition district desk", "mil_dot", 0] call _makeMarker;
+            };
+            if ((_view get "delivery") isNotEqualTo []) then {
+                ["delivery", _view get "delivery", format ["PMC offroad | %1", _view get "transportStatus"], "mil_dot", 0] call _makeMarker;
+            };
+            if ((_view get "recovery") isNotEqualTo []) then {
+                ["supply", _view get "recovery", "Coalition supply cache | Recover for 30 credits", "mil_dot", 0] call _makeMarker;
+            };
+            private _fieldRoute = _view get "fieldRoute";
+            if (!isNull mapX) then { ["fieldHQ", getPosATL mapX, "Field HQ", "mil_flag", 0] call _makeMarker };
+            if ((_fieldRoute # 0) isNotEqualTo []) then {
+                ["fieldGoal", _fieldRoute # 0, _fieldRoute # 2, "mil_objective", 0] call _makeMarker;
+                if ((_fieldRoute # 1) distance2D (_fieldRoute # 0) > 24) then {
+                    ["fieldApproach", _fieldRoute # 1, "Approach to " + (_fieldRoute # 2), "mil_dot", 0] call _makeMarker;
+                };
+            };
+            private _pickup = _view get "supplierBay";
+            if (_pickup isNotEqualTo [] && {_view get "transportPayment" > 0}) then {
+                ["pickupReference",_pickup,localize "STR_AFW_R06_PICKUP_REFERENCE","mil_dot",0] call _makeMarker;
+            };
+            private _streetSites = _view get "streetSites";
+            if (_streetSites isNotEqualTo []) then {
+                private _status = _view get "streetStatus";
+                private _late = _view get "streetLate";
+                ["streetClinic", (_streetSites # 1) # ([1,2] select _late), "Lina Varo | Clinic caretaker", "mil_dot", 0] call _makeMarker;
+                ["streetShop", (_streetSites # 2) # ([1,2] select _late),
+                    if (_status == "opened") then {"Toma Ratu | Evening counter open"} else {"Toma Ratu | Evening counter closed"}, "mil_dot", 0] call _makeMarker;
+            };
+            if (_view get "momea" != "offered") then {
+                private _label = format ["%1 duty: %2", _view get "stationName", _view get "duty"];
+                if (_view get "resumeMomea") then { _label = format ["%1 duty | Approach to resume", _view get "stationName"] };
+                ["station", _view get "station", _label, "mil_dot", 0] call _makeMarker;
+                if (_view get "momea" == "observe") then {
+                    ["work", _view get "momeaWork", format ["%1 work-order drop", _town], "mil_dot", 0] call _makeMarker;
+                    ["workArea", _view get "momeaWork", "", "", 4] call _makeMarker;
+                } else {
+                    ["enquiry", _view get "momeaArea", format ["%1 duty crew approach", _town], "mil_dot", 0] call _makeMarker;
+                };
+                if (_view get "report" isNotEqualTo []) then {
+                    ["report", _view get "report", "Reported area", "", 50] call _makeMarker;
+                };
+            };
+            if (_nasuaPhase != "offered") then {
+                private _label = format ["%1 yard | Approach to start the defence", _workshop];
+                private _color = "ColorIndependent";
+                if (_nasuaPhase == "contact") then {
+                    _label = format ["%1 yard | %2", _workshop, [_view] call AFW_fnc_repairText];
+                    if (_yardReady) then { _label = format ["%1 yard | Ready to sign off", _workshop] };
+                };
+                if (_nasuaPhase == "evacuating") then {
+                    _label = format ["%1 yard | Conceded during evacuation", _workshop];
+                    _color = "ColorRed";
+                };
+                if (_nasuaPhase == "resolved") then {
+                    _label = format ["%1 yard | %2", _workshop, _view get "yardOwner"];
+                    if (_view get "yardOwner" == "occupation") then { _color = "ColorRed" };
+                    if (_nasuaResult == "held") then {
+                        _label = format ["%1 workshop open | Offroad %2", _workshop, _view get "truck"];
+                    };
+                    if (_nasuaResult == "rescued") then {
+                        _label = format ["%1 workshop lost | %2", _workshop, _view get "yardOwner"];
+                    };
+                };
+                if (_view get "resumeNasua") then { _label = format ["%1 yard | Approach to resume", _workshop] };
+                ["yard", _view get "yard", _label, "mil_circle", 0, _color] call _makeMarker;
+                if (_nasuaPhase == "evacuating") then {
+                    private _refugeLabel = format ["Mechanics' refuge | %1 arrived | %2 s left", _view get "crewAtRefuge", _view get "evacRemaining"];
+                    ["refuge", _view get "refuge", _refugeLabel, "mil_dot", 0] call _makeMarker;
+                };
+                if (_nasuaResult == "rescued") then {
+                    private _refugeLabel = "Mechanics' refuge";
+                    if (_view get "rescuedCrew" isNotEqualTo []) then {
+                        _refugeLabel = format ["Mechanics' refuge | Evacuated: %1", (_view get "rescuedCrew") joinString ", "];
+                    };
+                    ["refuge", _view get "refuge", _refugeLabel, "mil_dot", 0] call _makeMarker;
+                };
+            };
+        };
+        call AFW_fnc_hud;
+        sleep 1;
+    };
+};

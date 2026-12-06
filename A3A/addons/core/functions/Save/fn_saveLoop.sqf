@@ -9,6 +9,9 @@ if (!isServer) exitWith {
 // Suspend ourselves so while-loops don't get suicidal.
 if !(canSuspend) exitWith { _this spawn FUNCMAIN(saveLoop) };
 
+if ((missionNamespace getVariable ["AFW_startError", ""]) != "" ||
+    {missionNamespace getVariable ["AFW_DistrictPilot", false] && {isNil "AFW_state"}}) exitWith {};
+
 if (savingServer) exitWith {[localize "STR_A3A_save_persisent_save", localize "STR_A3A_save_save_game_desc"] remoteExecCall ["A3A_fnc_customHint",theBoss]};
 savingServer = true;
 Info("Starting persistent save");
@@ -18,6 +21,14 @@ Info("Starting persistent save");
 // they attempt to overwrite stuff we're saving later below.
 private _saveDataPlugins = createHashMap;
 [CBA_EVENT_SERVER_GAME_SAVE, [_saveDataPlugins]] call FUNCMAIN(triggerLocalEvent);
+if (missionNamespace getVariable ["AFW_DistrictPilot", false] && {
+    !(_saveDataPlugins isEqualType createHashMap) ||
+        {!((_saveDataPlugins getOrDefault ["AFW_district", []]) isEqualType createHashMap)}
+}) exitWith {
+    savingServer = false;
+    Error("Future Warfare save stopped before writing because the district snapshot was missing.");
+    "AFW save failed before writing. The previous checkpoint is still available." remoteExecCall ["systemChat", 0];
+};
 
 // Shouldn't be technically possible, but we validate anyways before making the
 // hashmap read-only...
@@ -278,7 +289,8 @@ _arrayEst = [];
 
 // Collect all vehicles to save
 vehicles select {
-	!(_x in staticsToSave) && // Skip anything already being saved by staticsToSave
+	(_x getVariable ["AFW_actorId", ""]) == "" &&
+	{!(_x in staticsToSave)} && // Skip anything already being saved by staticsToSave
 	{
 		!(typeOf _x in A3A_utilityItemHM) &&
 		{ fullCrew[_x, "", true] isNotEqualTo [] } && // no crew seats, not in utilityItems, not saved
@@ -492,7 +504,8 @@ private _resDefInv = A3A_resourcesDefenceInv;
 	private _veh = _x;
 	private _side = _veh getVariable ["ownerSide", teamPlayer];
 	private _vehCost = A3A_vehicleResourceCosts getOrDefault [typeOf _veh, 0];
-	if (!alive _veh || (_side != Occupants && _side != Invaders) || _vehCost == 0) exitWith {};
+	if (!alive _veh || {_veh getVariable ["AFW_actorId", ""] != ""} ||
+        {(_side != Occupants && _side != Invaders) || _vehCost == 0}) exitWith {};
 
 	private _vehDamage = damage _veh;
 	if (getAllHitPointsDamage _veh isNotEqualTo []) then {

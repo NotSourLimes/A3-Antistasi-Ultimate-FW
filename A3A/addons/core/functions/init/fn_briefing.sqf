@@ -104,6 +104,9 @@ switch (gameMode) do {
 	};
 };
 
+if (missionNamespace getVariable ["AFW_DistrictPilot",false]) then {
+    player createDiaryRecord ["Diary",[localize "STR_AFW_R09_TITLE",localize "STR_AFW_R09_WELCOME"]];
+} else {
 switch (victoryCondition) do
 {
 	case 0: {
@@ -128,6 +131,7 @@ player createDiaryRecord ["Diary",[format [localize "STR_antistasi_journal_entry
 
 player createDiaryRecord ["Diary",[format [localize "STR_antistasi_journal_entry_header_Default_1"],format [localize "STR_antistasi_journal_entry_text_Default_1",(call SCRT_fnc_misc_getMissionTitle)]]];
 
+};
 // Always include the Credits. It's important!
 _index =player createDiarySubject ["Credits", localize "STR_antistasi_journal_entry_header_Credits_name"];
 player createDiaryRecord ["Credits",[format [localize "STR_antistasi_journal_entry_header_Credits_3"],format [localize "STR_antistasi_journal_entry_text_Credits_3"]]];

@@ -29,6 +29,7 @@
 
 #include "..\..\script_component.hpp"
 FIX_LINE_NUMBERS()
+if (missionNamespace getVariable ["AFW_DistrictPilot", false]) exitWith {};
 
 private _fnc_endMission = {
     params ["_taskId", "_mrkDest", "_closestAdminMarker", ["_vip", objNull]];

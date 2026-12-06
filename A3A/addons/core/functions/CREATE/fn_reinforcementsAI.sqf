@@ -1,5 +1,6 @@
 #include "..\..\script_component.hpp"
 FIX_LINE_NUMBERS()
+if (missionNamespace getVariable ["AFW_DistrictPilot", false]) exitWith {};
 // convert killzones into [base, target] array
 private _allKillzones = [];
 {

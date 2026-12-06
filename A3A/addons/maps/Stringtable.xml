@@ -1034,6 +1034,7 @@
                 <Chinesesimp>Antistasi Ultimate - 塔克斯坦</Chinesesimp>
                 <Turkish>Antistasi Ultimate - Takistan</Turkish>
             </Key>
+            <Key ID="STR_antistasi_tanoa_overview_shared"><Original>Host a persistent campaign on Tanoa. Choose a new campaign or load your saved one after taking a lobby slot.</Original></Key>
             <Key ID="STR_antistasi_mission_info_tanoa_blurb_text">
                 <Original>A pack of old men in a job where people die young.</Original>
                 <French>Une bande de vieux dans un métier où l'on meurt jeune.</French>

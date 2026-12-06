@@ -1,0 +1,86 @@
+params ["_run","_players","_team"];
+private _duty=_run get "assignment";
+if (_duty == "") exitWith {};
+private _anchors=AFW_state get "anchors";
+private _target=_anchors get (["yard","enquiryRoad"] select (_duty == "clinic transport"));
+private _funded=_duty == "clinic transport";
+private _pos=_run getOrDefault ["liaisonPos",+(_anchors get "stationRoad"),true];
+private _ids=AFW_profile get "liaisonIds";
+private _roster=AFW_state get "roster";
+private _lead=AFW_objects getOrDefault [_ids # 0,objNull];
+private _car=AFW_serviceObjects getOrDefault ["clinicCar",objNull];
+if (!isNull _lead) then {_pos=getPosATL _lead; _run set ["liaisonPos",_pos]};
+private _near=_players findIf {_x distance2D _pos < ([330,500] select (!isNull _lead))} >= 0;
+private _moving=_team # 2 == "LR-SERVICE-01";
+if (!_moving && {_team # 2 != "" || {(AFW_state get "districtTurn") isNotEqualTo []}}) exitWith {};
+if (!_near && {!isNull _lead}) then {
+    {
+        private _unit=AFW_objects getOrDefault [_x,objNull];
+        if (!isNull _unit) then {
+            _roster set [_x,[alive _unit,getPosATL _unit,getDir _unit,damage _unit,1,"",getUnitLoadout _unit]];
+            AFW_objects deleteAt _x; deleteVehicle _unit;
+        };
+    } forEach _ids;
+    _lead=objNull;
+    if (!isNull _car) then {
+        _run set ["clinicPos",getPosATL _car]; _run set ["clinicDamage",damage _car];
+        deleteVehicle _car; AFW_serviceObjects deleteAt "clinicCar"; _car=objNull;
+    };
+    AFW_serviceObjects deleteAt "liaisonOrdered";
+};
+if (!_moving && {_run getOrDefault ["dutyFinished",false]} && {!_near}) exitWith {};
+if (_near && {isNull _lead}) then {
+    {
+        if !(_x in _roster) then {_roster set [_x,[true,_pos getPos [2*_forEachIndex,0],0,0,1,"",[]]]} else {(_roster get _x) set [1,_pos getPos [2*_forEachIndex,0]]};
+    } forEach _ids;
+    call AFW_fnc_materialize;
+    _lead=AFW_objects getOrDefault [_ids # 0,objNull];
+};
+if (_near && {_funded} && {isNull _car} && {(_run getOrDefault ["clinicDamage",0]) < 1}) then {
+    _car=createVehicle ["C_Offroad_01_F",_run getOrDefault ["clinicPos",_pos],[],0,"NONE"];
+    _car setVariable ["AFW_actorId","LR-CLINIC-01",true]; _car setPlateNumber "LR CL01"; _car lock 2;
+    _car addEventHandler ["Hit",{
+        params ["_vehicle","_source","_damage","_instigator"];
+        if (isNull _instigator || {side group _instigator != teamPlayer}) exitWith {};
+        private _toma=AFW_objects getOrDefault [(AFW_profile get "streetIds") # 1,objNull];
+        private _range=[65,20] select (sunOrMoon < 0.3);
+        if (!alive _toma || {fog >= 0.65} || {_toma distance2D _instigator > _range} || {_toma distance2D _vehicle > _range} ||
+            {([_toma,"VIEW",_vehicle] checkVisibility [eyePos _toma,aimPos _vehicle]) < 0.45} ||
+            {([_toma,"VIEW",_instigator] checkVisibility [eyePos _toma,eyePos _instigator]) < 0.45}) exitWith {};
+        private _run=AFW_state get "serviceRun";
+        if (_run getOrDefault ["shopWithdrawn",false]) exitWith {};
+        _run set ["shopWithdrawn",true];
+        _run set ["shopNote",format ["Toma Ratu, Momea %1:%2. I saw your team hit the clinic transport. You will get no more road sightings from my shop.",date # 3,date # 4]];
+    }];
+    _car setDamage (_run getOrDefault ["clinicDamage",0]); AFW_serviceObjects set ["clinicCar",_car];
+};
+if (!_moving) exitWith {};
+private _failed=false;
+if (!isNull _lead) then {
+    _failed=!alive _lead || {_funded && {!canMove _car}};
+    if (!_failed && {!(AFW_serviceObjects getOrDefault ["liaisonOrdered",false])}) then {
+        {
+            private _unit=AFW_objects getOrDefault [_x,objNull];
+            if (!alive _unit) then {continue};
+            if (_funded) then {
+                if (_forEachIndex==0) then {_unit assignAsDriver _car; _unit moveInDriver _car} else {_unit assignAsCargo _car; _unit moveInCargo _car};
+            };
+            _unit stop false; _unit doMove _target;
+        } forEach _ids;
+        (group _lead) move _target;
+        AFW_serviceObjects set ["liaisonOrdered",true];
+    };
+} else {
+    _pos=_pos getPos [([3,9] select _funded) min (_pos distance2D _target),_pos getDir _target];
+    _run set ["liaisonPos",_pos];
+    if (_funded) then {_run set ["clinicPos",_pos]};
+};
+if (_failed || {_pos distance2D _target < 32}) then {
+    if (!_failed) then {
+        private _town=((((AFW_state get "campaign") get "districts") get "north") get "towns") get (["nasua","momea"] select _funded);
+        _town set ["service",_duty];
+    };
+    _team set [2,""];
+    _run set ["dutyFinished",true];
+    _run set ["assignmentNote",format ["Sela Manu: %1 %2.",_duty,["completed. Our team is available again","interrupted on the road"] select _failed]];
+};

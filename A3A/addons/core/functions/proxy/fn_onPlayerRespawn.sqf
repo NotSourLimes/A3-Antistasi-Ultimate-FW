@@ -131,7 +131,12 @@ if (side group _newUnit == teamPlayer) then
 	_newUnit setUnitLoadout [[],[],[],[selectRandom ((A3A_faction_civ get "uniforms") + (A3A_faction_reb get "uniforms")), []],[],[],[],"",[],
 	[(selectRandom unlockedmaps),"","",(selectRandom unlockedCompasses),(selectRandom unlockedwatches),""]];
 
-	if (!isPlayer (leader group _newUnit)) then {(group _newUnit) selectLeader _newUnit};
+    if (missionNamespace getVariable ["AFW_DistrictPilot",false] && {_newUnit == player}) then {
+        if (isServer) then {[_newUnit,"respawn","sponsor",clientOwner] call AFW_fnc_applyRequest}
+        else {[_newUnit,"respawn","sponsor"] remoteExecCall ["AFW_fnc_request",2]};
+    };
+
+    if (!isPlayer (leader group _newUnit)) then {(group _newUnit) selectLeader _newUnit};
 	_newUnit addEventHandler ["Fired", 
 	{
 		_player = _this select 0;

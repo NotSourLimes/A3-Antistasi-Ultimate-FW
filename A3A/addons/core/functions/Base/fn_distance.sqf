@@ -401,7 +401,9 @@ private _processCityCivMarker = {
             {
                 [[_marker], "A3A_fnc_createAmbientCiv"] call A3A_fnc_scheduler;
                 [[_marker], "A3A_fnc_createAmbientCivTraffic"] call A3A_fnc_scheduler;
-                [[_marker], "SCRT_fnc_rivals_trySpawnWanderingGroup"] call A3A_fnc_scheduler;
+                if (!AFW_DistrictPilot) then {
+                    [[_marker], "SCRT_fnc_rivals_trySpawnWanderingGroup"] call A3A_fnc_scheduler;
+                };
             };
         };
     };
@@ -473,12 +475,14 @@ do
         _marker = _x;
         _position = getMarkerPos (_marker);
 
-        switch (sidesX getVariable [_marker, sideUnknown])
-        do
-        {
-            case Occupants: _processOccupantMarker;
-            case Invaders: _processInvaderMarker;
-            case teamPlayer: _processFIAMarker;
+        if !(_marker in (missionNamespace getVariable ["AFW_stockExcluded", []])) then {
+            switch (sidesX getVariable [_marker, sideUnknown])
+            do
+            {
+                case Occupants: _processOccupantMarker;
+                case Invaders: _processInvaderMarker;
+                case teamPlayer: _processFIAMarker;
+            };
         };
 
         if (_marker in citiesX) then { call _processCityCivMarker };

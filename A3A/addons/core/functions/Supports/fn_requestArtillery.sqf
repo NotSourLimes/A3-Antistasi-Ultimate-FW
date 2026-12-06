@@ -18,6 +18,7 @@ Examples:
 */
 #include "..\..\script_component.hpp"
 FIX_LINE_NUMBERS()
+if (missionNamespace getVariable ["AFW_DistrictPilot", false]) exitWith {};
 
 params ["_side", "_target", "_resPool", "_precision", "_reveal", "_delay"];        // might not be a unit, so we can't just use caller
 

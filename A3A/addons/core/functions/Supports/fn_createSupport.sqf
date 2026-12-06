@@ -17,6 +17,7 @@
 */
 #include "..\..\script_component.hpp"
 FIX_LINE_NUMBERS()
+if (missionNamespace getVariable ["AFW_DistrictPilot", false]) exitWith { "" };
 
 params ["_type", "_side", "_caller", "_maxSpend", "_target", "_targPos", "_reveal", ["_delay", -1]];
 private _resPool = ["defence", _caller] select (_caller isEqualType "");

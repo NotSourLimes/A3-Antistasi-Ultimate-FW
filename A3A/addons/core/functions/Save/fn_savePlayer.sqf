@@ -53,7 +53,10 @@ if (!(alive _playerUnit) || (_playerUnit getVariable ["incapacitated", false])) 
 
 private _loadout = getUnitLoadout _playerUnit;
 if (_shouldStripLoadout) then { _loadout = _loadout call A3A_fnc_stripGearFromLoadout };
-_playerHM set ["loadoutPlayer", _loadout];
+private _preserveSponsorKit = missionNamespace getVariable ["AFW_DistrictPilot",false] &&
+    {missionNamespace getVariable ["AFW_equipmentId","vanilla"] == "rhsusaf"} &&
+    {"loadoutPlayer" in _playerHM} && {!(call AFW_fnc_rhsReady)};
+if (!_preserveSponsorKit) then { _playerHM set ["loadoutPlayer", _loadout] };
 
 private _scorePlayer = _playerUnit getVariable ["score", 0];
 private _rankPlayer = _playerUnit getVariable ["rankX", "PRIVATE"];		// rank _unit fails on corpses

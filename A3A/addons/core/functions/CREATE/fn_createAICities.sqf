@@ -3,6 +3,8 @@ FIX_LINE_NUMBERS()
 if (!isServer and hasInterface) exitWith{};
 
 params ["_markerX"];
+if (missionNamespace getVariable ["AFW_DistrictPilot", false] &&
+    {_markerX in (missionNamespace getVariable ["AFW_towns", []])}) exitWith {};
 
 private _groups = [];
 private _soldiers = [];

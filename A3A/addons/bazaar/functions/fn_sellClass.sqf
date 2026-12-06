@@ -24,6 +24,16 @@
 //     back would refill it
 params [["_c", "", [""]]];
 if (_c == "") exitWith { "" };
+// Sponsor equipment has no resale value during the opt-in district pilot.
+private _sponsorKit = [];
+if (missionNamespace getVariable ["AFW_DistrictPilot", false] && {!isNil "AFW_fnc_terrainProfile"}) then {
+    if (isNil "AFW_sponsorClasses") then {
+        AFW_sponsorClasses = ((([worldName] call AFW_fnc_terrainProfile) getOrDefault ["kit", []]) +
+            (([worldName] call AFW_fnc_terrainProfile) getOrDefault ["equipmentPacks",createHashMap] getOrDefault ["rhsusaf",createHashMap] getOrDefault ["riflePackage",[]]) + ["ItemMap","ItemCompass","ItemWatch","ItemGPS","NVGoggles","arifle_Mk20_F","30Rnd_556x45_Stanag","optic_Aco"]) apply {toLower _x};
+    };
+    _sponsorKit = AFW_sponsorClasses;
+};
+if (toLower _c in _sponsorKit) exitWith { "" };
 
 // fireable disposable -> carry class
 private _ll = missionNamespace getVariable ["cba_disposable_LoadedLaunchers", nil];

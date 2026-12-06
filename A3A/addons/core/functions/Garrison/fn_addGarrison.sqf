@@ -1,6 +1,7 @@
 #include "..\..\script_component.hpp"
 FIX_LINE_NUMBERS()
 params ["_marker", "_units"];
+if (!isNil "_marker" && {_marker in (missionNamespace getVariable ["AFW_stockExcluded", []])}) exitWith {};
 
 /*  Adds units to a garrison, removes them from the reinforcements
 *   Params:

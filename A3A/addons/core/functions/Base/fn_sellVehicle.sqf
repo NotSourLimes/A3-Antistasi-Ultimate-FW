@@ -56,6 +56,9 @@ if (isNull _player) exitWith { Error("_player is null.") };
 if (isNull _veh) exitWith {
     [localize "STR_A3A_Base_sellVehicle_header", localize "STR_A3A_reinf_airstrike_not_looking_at_veh"] remoteExecCall ["SCRT_fnc_misc_deniedHint",_player];
 };
+if ((_veh getVariable ["AFW_actorId", ""]) != "") exitWith {
+    "The district campaign accounts for this vehicle separately." remoteExecCall ["systemChat", _player];
+};
 
 //private _nearestFriendlyAirfield = (airportsX select {sidesX getVariable _x == teamPlayer && {(getMarkerPos _x distance2D _veh) <= 50}});
 private _nearAirfields = airportsX select {

@@ -7,8 +7,9 @@ if (isServer) then {
 
 	// Tell third party mods we're loading the game. Do this very early in case
 	// they attempt to overwrite stuff we're loading later below.
-	["saveDataPlugins"] call A3A_fnc_getStatVariable;
-	private _saveDataPlugins = RETNIL(saveDataPlugins);
+	// Use the saved value directly. The generic stat loader compiles a formatted string
+	// and cannot load a complex plugin payload reliably.
+	private _saveDataPlugins = ["saveDataPlugins"] call A3A_fnc_returnSavedStat;
 
 	if (isNil "_saveDataPlugins") then {
 		_saveDataPlugins = createHashMap;
@@ -22,6 +23,10 @@ if (isServer) then {
 	if !assert(_saveDataPlugins isEqualType createHashMap) then {
 		Error_1("Plugins save data has unexpected type ""%1""",typeName _saveDataPlugins);
 		_saveDataPlugins = createHashMap;
+	};
+
+	if (!AFW_DistrictPilot && {"AFW_district" in _saveDataPlugins}) exitWith {
+		AFW_startError = "This slot belongs to the Future Warfare district pilot.";
 	};
 
 	[CBA_EVENT_SERVER_GAME_LOAD, [_saveDataPlugins]] call FUNCMAIN(triggerLocalEvent);

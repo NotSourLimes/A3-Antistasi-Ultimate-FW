@@ -6,6 +6,10 @@ if (!isServer) exitWith {
 
 params [["_blackMarketConditions", []]];
 
+if (missionNamespace getVariable ["AFW_DistrictPilot", false]) exitWith {
+    [] call A3A_fnc_resourceCheck_misc;
+};
+
 if (_blackMarketConditions isEqualTo []) then {
     _blackMarketConditions = call A3A_fnc_resourceCheck_initBM;
 };

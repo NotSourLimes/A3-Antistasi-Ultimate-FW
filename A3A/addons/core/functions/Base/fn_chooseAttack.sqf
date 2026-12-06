@@ -12,6 +12,7 @@ Return value:
 FIX_LINE_NUMBERS()
 
 params ["_side"];
+if (missionNamespace getVariable ["AFW_DistrictPilot", false]) exitWith { false };
 
 Info_1("Starting attack choice script for side %1",_side);
 

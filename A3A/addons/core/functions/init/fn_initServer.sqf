@@ -80,6 +80,8 @@ A3A_startupState = "starting"; publicVariable "A3A_startupState";
 private _savedParams = A3A_saveData get "params";
 [_savedParams, true] call FUNCMAIN(setGameParameters);
 
+if (AFW_DistrictPilot) then { call AFW_fnc_setup };
+
 // Tell third party mods we're starting up
 [CBA_EVENT_SERVER_STARTUP, []] call FUNCMAIN(triggerLocalEvent);
 
@@ -206,6 +208,12 @@ if (_startType != "load") then {
     A3A_saveTarget = [_serverID, _newID, worldName];
 };
 
+if (AFW_DistrictPilot) then { call AFW_fnc_start };
+if ((missionNamespace getVariable ["AFW_startError", ""]) != "") exitWith {
+    publicVariable "AFW_startError";
+    Error_1("Future Warfare startup stopped: %1",AFW_startError);
+};
+
 // ********************** Post-load init ****************************************************
 
 if (isClass (configFile >> "AntistasiServerMembers")) then
@@ -324,10 +332,12 @@ A3A_startupState = "completed"; publicVariable "A3A_startupState";
 [] spawn A3A_fnc_aggressionUpdateLoop;              // 1-minute loop
 [] spawn A3A_fnc_garbageCleanerTracker;             // 5-minute loop
 [] spawn A3A_fnc_despawnQueueProcessor;
-[] spawn SCRT_fnc_rivals_activityUpdateLoop;
-[] spawn SCRT_fnc_rivals_eventLoop;
-if (areRandomEventsEnabled) then {
-    [] spawn SCRT_fnc_encounter_gameEventLoop;
+if (!AFW_DistrictPilot) then {
+    [] spawn SCRT_fnc_rivals_activityUpdateLoop;
+    [] spawn SCRT_fnc_rivals_eventLoop;
+    if (areRandomEventsEnabled) then {
+        [] spawn SCRT_fnc_encounter_gameEventLoop;
+    };
 };
 
 savingServer = false;           // enable saving

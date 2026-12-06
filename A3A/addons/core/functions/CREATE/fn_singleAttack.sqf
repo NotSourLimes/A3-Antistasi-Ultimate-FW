@@ -14,6 +14,7 @@
 */
 #include "..\..\script_component.hpp"
 FIX_LINE_NUMBERS()
+if (missionNamespace getVariable ["AFW_DistrictPilot", false]) exitWith {};
 
 params ["_mrkDest", "_side", "_vehCount", "_reveal"];
 

@@ -6,16 +6,30 @@ if (!isServer) exitWith {
 
 params ["_playerId", "_unit"];
 
+private _afwPlayer = missionNamespace getVariable ["AFW_DistrictPilot", false] && {!isNil "AFW_state"} &&
+    {side group _unit == teamPlayer} && {isPlayer _unit} && {_playerId == getPlayerUID _unit} &&
+    {!isRemoteExecuted || {remoteExecutedOwner == owner _unit}};
+
 if !(_playerId in A3A_playerSaveData) exitWith {
     Info_1("No save found for player ID %1",_playerId);
 	[_playerId, _unit] call A3A_fnc_resetPlayer;
+    if (_afwPlayer && {!(_unit getVariable ["AFW_initialKitSent", false])}) then {
+        _unit setVariable ["AFW_initialKitSent", true];
+        [_unit, "fresh player"] remoteExecCall ["AFW_fnc_issueKit", _unit];
+    };
 };
 
 Info_2("Loading player data for ID %1 into unit %2",_playerId,_unit);
 
 private _playerHM = A3A_playerSaveData get _playerID;
 private _loadout = _playerHM get "loadoutPlayer";
-if (!isNil "_loadout") then { _unit setUnitLoadout _loadout };
+if (!isNil "_loadout") then {
+    if (_afwPlayer) then {
+        [_unit, "saved loadout", _loadout] remoteExecCall ["AFW_fnc_issueKit", _unit];
+    } else {
+        _unit setUnitLoadout _loadout;
+    };
+};
 
 private _score = 0;
 private _rank = "PRIVATE";

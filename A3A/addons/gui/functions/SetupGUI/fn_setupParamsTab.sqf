@@ -79,6 +79,9 @@ switch (_mode) do
             private _reorderAfter = [_x >> "after", "STRING", false] call CBA_fnc_getConfigEntry;
 
             private _configName = configName _x;
+            if (_configName == "AFW_EquipmentSet" && {!(call AFW_fnc_rhsReady)}) then {
+                _texts set [1,"RHSUSAF unavailable (Vanilla fallback)"];
+            };
             private _textCtrl = _display ctrlCreate ["A3A_Text_Small", A3A_IDC_SETUP_PARAMSTEXT + _forEachIndex, _paramsTable];
             _allTextCtrls pushBack [_configName, _textCtrl];
             _textCtrl ctrlEnable false;

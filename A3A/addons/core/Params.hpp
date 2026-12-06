@@ -141,6 +141,38 @@ class Params
         texts[] = {};
         default = 0;
     };
+    class AFW_DistrictPilot : ScenarioParams
+    {
+        title = "Future Warfare district pilot";
+        tooltip = "Enable on a fresh Tanoa campaign to open the Momea enquiry and Nasua defence at HQ.";
+        values[] = {0,1};
+        texts[] = {"Disabled","Enabled"};
+        default = 0;
+        lockOnSave = 1;
+        lockInGame = 1;
+        lockCondition = "worldName != 'Tanoa'";
+    };
+    class AFW_EquipmentSet : ScenarioParams
+    {
+        title = "Future Warfare sponsor equipment";
+        tooltip = "RHSUSAF changes the rifle package. Missing equipment uses vanilla issue and keeps saved RHS kit in reserve.";
+        values[] = {0,2};
+        texts[] = {"Vanilla PMC","RHSUSAF M4 package (requires RHSUSAF)"};
+        default = 0;
+        lockOnSave = 1;
+        lockInGame = 1;
+    };
+    class AFW_SoloTest : ScenarioParams
+    {
+        title = "Future Warfare solo test";
+        tooltip = "Add HQ travel to the selected contract for a one-player listen host.";
+        values[] = {0,1};
+        texts[] = {"Disabled","Enabled"};
+        default = 0;
+        lockOnSave = 1;
+        lockInGame = 1;
+        lockCondition = "worldName != 'Tanoa'";
+    };
     class gameMode: ScenarioParams
     {
         title = "$STR_params_game_mode_title";
