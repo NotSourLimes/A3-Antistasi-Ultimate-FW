@@ -11,9 +11,10 @@ private _lens=ATLToASL (_loc vectorAdd [0,0,_kit getOrDefault ["lensHeight",0.9]
 private _subject=ATLToASL (_position vectorAdd [0,0,1.5]);
 if (terrainIntersectASL [_lens,_subject] || {([AFW_shiftLocal getOrDefault ["camera",objNull],"VIEW",_object] checkVisibility [_lens,_subject])<0.38}) exitWith {AFW_shiftLocal deleteAt _cache};
 private _serial=_kit getOrDefault ["deployment",0];
+private _representation=if (isNull _object) then {"offscreen"} else {netId _object};
 private _last=AFW_shiftLocal getOrDefault [_cache,[]];
-AFW_shiftLocal set [_cache,[_serial,+_position,_object,diag_tickTime]];
-if (_last isEqualTo [] || {_last # 0!=_serial} || {_last # 2!=_object} || {diag_tickTime-(_last # 3)>6}) exitWith {};
+AFW_shiftLocal set [_cache,[_serial,+_position,_representation,diag_tickTime]];
+if (_last isEqualTo [] || {_last # 0!=_serial} || {_last # 2!=_representation} || {diag_tickTime-(_last # 3)>6}) exitWith {};
 private _before=_last # 1;
 private _distance=_before distance2D _position;
 if (_distance<0.8 || {_distance>45}) exitWith {};
