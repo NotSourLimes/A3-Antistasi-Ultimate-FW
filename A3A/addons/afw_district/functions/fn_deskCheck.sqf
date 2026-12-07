@@ -10,7 +10,7 @@ private _seen=(_desk nearEntities ["CAManBase",150]) select {
     {(_ema knowsAbout _x)>1 || {sunOrMoon>0.25 && {[_ema,"VIEW",_x] checkVisibility [eyePos _ema,eyePos _x]>0.45}}}
 };
 private _state=switch true do {
-    case (behaviour _ema=="COMBAT" || {_seen findIf {behaviour _x=="COMBAT"}>=0}): {"contact"};
+    case (_clock-(_ema getVariable ["AFW_lastShotsAt",-1000])<15 || {_seen findIf {behaviour _x=="COMBAT"}>=0}): {"contact"};
     case (_seen isNotEqualTo []): {"soldiers"};
     default {"available"};
 };

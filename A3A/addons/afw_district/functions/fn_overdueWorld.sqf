@@ -56,6 +56,12 @@ if (_active) then {
                 private _hits=_record param [6,[[],[]]];
                 {_unit setHitPointDamage [_x,(_hits # 1) # _forEachIndex]} forEach (_hits # 0);
             };
+            if (_role=="clerk") then {
+                _unit addEventHandler ["FiredNear",{
+                    params ["_clerk"];
+                    if (isServer && {alive _clerk}) then {_clerk setVariable ["AFW_lastShotsAt",AFW_state get "fieldClock"]};
+                }];
+            };
             _unit addEventHandler ["Killed",{
                 params ["_unit"];
                 private _role=_unit getVariable "AFW_collectionRole";
