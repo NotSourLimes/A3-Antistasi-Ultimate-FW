@@ -36,8 +36,8 @@ switch (_operation) do {
         _roster set [_transportId, [true, _position, _heading, 0, 1, "", []]];
         AFW_state set ["supplierBay", _position];
         diag_log format ["[AFW] Supplier reserved %1 | preferred grid %2 | awaiting delivery.", _transportId, mapGridPosition _position];
-        format ["%1 receipt | paid %2 | %3 PMC credits left. Use Locate supplier offroad. You can cancel while delivery is pending.",
-            _transportId, _vehiclePrice, AFW_state get "balance"]
+        format ["%1 receipt | paid %2 | %3 PMC credits left. Preferred pickup grid %4. Use Locate supplier offroad for the delivered position. You can cancel while delivery is pending.",
+            _transportId, _vehiclePrice, AFW_state get "balance",mapGridPosition _position]
     };
     case "recoverTransport": {
         if !(call AFW_fnc_supplyFault) exitWith { "Recovery is for an unoccupied vehicle still stranded at its delivery bay." };

@@ -17,6 +17,7 @@ params [
 ];
 
 if (!hasInterface) exitWith {};
+if (missionNamespace getVariable ["AFW_DistrictPilot",false]) exitWith {["supplier"] call AFW_fnc_opsMenu};
 if (isNull _trader) exitWith {};
 if (isNil {_trader getVariable "HALs_store_trader_type"}) exitWith {};
 

@@ -6,8 +6,16 @@ private _desk = (_sites get "yard") getPos [15,100];
 private _shelter = _sites get "refuge";
 private _open = daytime >= 7 && {daytime < 18};
 private _witness = [_shelter,_desk] select _open;
+private _call=_case getOrDefault ["deskCall",[]];
+private _fresh=_call isNotEqualTo [] && {(AFW_state getOrDefault ["fieldClock",0])-(_call # 1)<=75} && {_open};
+private _invite=_fresh && {_call # 0=="available"};
+private _last=if (_call isEqualTo []) then {""} else {private _d=_call # 2;format [" Last call %1/%2 %3. %4",_d # 2,_d # 1,[_d # 3+(_d # 4)/60,"HH:MM"] call BIS_fnc_timeToString,_call # 3]};
+private _message=if (_invite) then {_last} else {
+    if (_fresh) then {_last+" You can leave and ask the station for Miri's signed stop from Local actions."}
+    else {if (_call isNotEqualTo [] && {_call # 0!="available"}) exitWith {"The last warning has not been updated."+_last+" No current appointment."}; "Collection office: No current appointment. The marker is the workplace. Ask the station for the signed stop from Local actions, or check back later."}
+};
 private _route = switch (_stage) do {
-    case "clerk": {[_desk,_desk,"Nasua workshop desk","Ask Ema about Miri. If Ema is away, read the signed collection book beside her desk.",false]};
+    case "clerk": {[if (_invite) then {_desk} else {[]},if (_invite) then {_desk} else {[]},"Nasua collection enquiry",_message,false]};
     case "witness": {
         private _place = ["Nasua mechanics' refuge","Nasua workshop desk"] select _open;
         private _resident = AFW_overdueObjects getOrDefault ["resident",objNull];
@@ -20,7 +28,7 @@ private _route = switch (_stage) do {
     case "recovery": {private _pos=_case get "lastSeen"; [_pos,_pos,"Nasua collection van","Bring NAS 14 back to the workshop desk and park beside the collection book.",true]};
     default {[]};
 };
-if (_stage in ["clerk","walk","drive","recovery"] && {AFW_state get "yardOwner"=="occupation"} && {
-    (["occupation"] call AFW_fnc_groupUnits) findIf {alive _x && {_x distance2D _desk<150}}>=0
-}) then {_route set [3,(_route # 3)+" The yard is still held by the occupation."]; _route set [4,true]};
-[_stage,_route,+(_case get "reports"),_case get "receipt",_desk,_case get "station",_case get "receipt"=="both" && {!(_case getOrDefault ["issued",false])},call AFW_fnc_workshopDesk]
+if (_stage in ["walk","drive","recovery","witness"] && {_fresh && {!_invite}}) then {
+    _route set [0,[]];_route set [1,[]];_route set [3,_message];_route set [4,false];
+};
+[_stage,_route,+(_case get "reports"),_case get "receipt",_desk,_case get "station",_case get "receipt"=="both" && {!(_case getOrDefault ["issued",false])},call AFW_fnc_workshopDesk,_invite,_message]

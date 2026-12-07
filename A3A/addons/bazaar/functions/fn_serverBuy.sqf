@@ -5,6 +5,7 @@
 // Crates are set down 5m out to the trader's side, never at his feet.
 #include "..\script_component.hpp"
 if (!isServer) exitWith {};
+if (missionNamespace getVariable ["AFW_DistrictPilot",false]) exitWith {};
 call ABZ_fnc_syncCommit;	// Antistasi just saved? commit that state before this purchase changes it
 // _dest: 0 = into the buyer's kit, 1 = into _veh's cargo, 2 = into an open crate by the stall
 // _wantClass/_wantPrice: what the player's menu showed in that row

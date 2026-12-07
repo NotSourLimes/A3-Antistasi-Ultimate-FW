@@ -36,6 +36,7 @@ if (count _draft == 10 && {_reason in ["fresh player","respawn","HQ reissue"]}) 
     _unit setUnitLoadout _resolved;
     private _exact = getUnitLoadout _unit isEqualTo _resolved;
     diag_log format ["[AFW] PMC Field Draft | %1 | matched resolved kit %2",_reason,_exact];
+    if (_reason=="HQ reissue" && {_unit==player}) then {systemChat "Sponsor field issue fitted. No charge. Your equipped backpack and its cargo were retained."};
     _exact
 };
 _unit setUnitLoadout _loadout;

@@ -52,6 +52,8 @@ if (_verb=="keys") exitWith {
     "You have the owner's permission to drive this quad. Keep the dated loan slip."
 };
 if (_verb!="askRoad") exitWith {""};
+private _call=(AFW_state get "overdue") getOrDefault ["deskCall",[]];
+if (_id=="NAS" && {_call isNotEqualTo []} && {_call # 0 in ["soldiers","contact"]} && {(AFW_state get "fieldClock")-(_call # 1)<=75}) exitWith {_call # 3};
 if (_rec getOrDefault ["checkIn",false]) exitWith {
     format ["%1: I need that quad for work. Park it at my stand, settle the call with the duty crew, then check it over with me.",_name]
 };

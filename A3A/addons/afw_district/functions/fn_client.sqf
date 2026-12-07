@@ -41,9 +41,14 @@ if (!hasInterface) exitWith {};
     private _localProfile = [worldName] call AFW_fnc_terrainProfile;
     private _town = _localProfile get "enquiryName";
     private _workshop = _localProfile get "workshopName";
+    {
+        _x addAction ["PMC supplier & field issue",{["supplier"] call AFW_fnc_opsMenu},[],4,true,true,"","alive _this && {isNull objectParent _this}",7];
+    } forEach ([mapX,flagX,boxX,vehicleBox] arrayIntersect [mapX,flagX,boxX,vehicleBox]);
     mapX addAction ["Field contracts",{["operations"] call AFW_fnc_opsMenu},[],3.9,true,true,"",
         "alive _this && {isNull objectParent _this}",7];
 
+    private _lastReports = -1;
+    private _lastDesk = "";
     private _localPlayer = objNull;
     private _actionIds = [];
     private _lastRevision = -1;
@@ -99,6 +104,9 @@ if (!hasInterface) exitWith {};
             private _target=_x;
             if (isNull _target || {_target getVariable ["AFW_collectionActions",false]}) then {continue};
             private _role=_target getVariable ["AFW_collectionRole",""];
+            if (_role=="book") then {
+                _target addAction ["Read the turning receiving book",_send,["postBook","freeField"],2,false,true,"","alive _this && {isNull objectParent _this}",6];
+            };
             if (_role=="clerk") then {
                 _target addAction ["Sign the Watch casualty in with Ema",_send,["watchReceive","freeField"],4,true,true,"","alive _this && {((AFW_board # 1) getOrDefault ['watchEscort',''])=='walking'}",6];
                 _target addAction ["Ask Ema who came back",_send,["watchBook","freeField"],1,false,true,"","alive _this",6];
@@ -106,13 +114,14 @@ if (!hasInterface) exitWith {};
             private _actions=switch (_role) do {
                 case "clerk": {[["Ask Ema about Miri","ask",["clerk"]],["Ask Ema who returned","read",["closed"]]]};
                 case "resident": {[["Ask Niko about NAS 14","ask",["witness"]]]};
-                case "mechanic": {[["Walk Miri back to Nasua","walk",["search","drive"]],["Bring Miri home in NAS 14","drive",["search","walk"]],["Speak to Miri Varo","read",["closed","recovery"]],["Hand workshop spares to Miri","spares",["closed","recovery"]]]};
+                case "mechanic": {[["Check in with Miri","checkMiri",["search"]],["Walk Miri back to Nasua","walk",["search","drive"]],["Bring Miri home in NAS 14","drive",["search","walk"]],["Speak to Miri Varo","read",["closed","recovery"]],["Hand workshop spares to Miri","spares",["closed","recovery"]]]};
                 case "book": {[["Read the signed collection book","book",["clerk","witness"]],["Read the workshop return entry","read",["offered","closed","delegated","recovery"]],["Claim the workshop refill","fuel",["closed"]]]};
                 default {[]};
             };
             {
                 _x params ["_label","_code","_stages"];
                 private _condition=format ["alive _target && {isNull objectParent _this} && {(((AFW_board # 1) get 'overdue') # 0) in %1}",_stages];
+                if (_role=="clerk" && {_code=="ask"}) then {_condition=_condition+" && {(((AFW_board # 1) get 'overdue') # 8)}"};
                 if (_code=="spares") then {
                     _condition=_condition+" && {((((AFW_board # 1) get 'overdue') # 7) # 0)} && {(((AFW_board # 1) get 'priorities') param [1,''])=='yard'} && {(((AFW_board # 1) get 'priorities') param [2,''])=='carry'}";
                 };
@@ -124,7 +133,7 @@ if (!hasInterface) exitWith {};
         if (markerShape "AFW_collectionDesk"=="" && {"overdue" in _view}) then {
             createMarkerLocal ["AFW_collectionDesk",(_view get "overdue") # 4];
             "AFW_collectionDesk" setMarkerTypeLocal "loc_Tourism";
-            "AFW_collectionDesk" setMarkerTextLocal "Nasua workshop desk · Ema";
+            "AFW_collectionDesk" setMarkerTextLocal "Nasua workshop · collection book";
         };
         {
             private _target=_x;
@@ -188,6 +197,12 @@ if (!hasInterface) exitWith {};
                 systemChat "New update filed. Use Open field tablet in the action menu.";
             };
             _liaisonCount = _view get "liaisonCount";
+            private _reportCount=count (_view get "fieldReports");
+            if (_lastReports>=0 && {_reportCount>_lastReports}) then {systemChat "New field entry. Open field tablet for its source, time and grid."};
+            _lastReports=_reportCount;
+            private _collection=_view get "overdue";
+            if (_collection # 0 in ["clerk","witness","walk","drive"] && {_collection # 9!=_lastDesk}) then {systemChat (_collection # 9)};
+            _lastDesk=_collection # 9;
             private _duty = _view get "duty";
             if (_duty == "attending" && {_duty != _lastDuty} && {_job == "momea"} && {_view get "momea" == "enquiry"}) then {
                 systemChat "The duty crew arrived. Approach the investigator on foot and use Show work order to the duty officer.";

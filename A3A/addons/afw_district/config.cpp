@@ -96,6 +96,8 @@ class CfgFunctions {
             class districtTurn {};
             class hud {};
             class supplierView {};
+            class atSupply {};
+            class deskCheck {};
             class locate {};
             class settle {};
             class publish {};
