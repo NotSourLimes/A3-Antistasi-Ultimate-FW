@@ -1,6 +1,17 @@
 params ["_action","_actor",["_target",objNull]];
 if (!isServer || {isRemoteExecuted} || {!alive _actor}) exitWith {""};
 if (_action in ["watchHelp","watchReceive"]) exitWith {[_action,_actor,_target] call AFW_fnc_watchAid};
+if (_action=="postBook") exitWith {
+    private _book=AFW_overdueObjects getOrDefault ["book",objNull];
+    if (isNull _book || {_actor distance _book>7} || {!isNull objectParent _actor}) exitWith {"Read the receiving slip on foot at the workshop collection table."};
+    private _site=getPosATL _book;
+    private _entry=(((AFW_state get "campaign") get "districts") get "north") getOrDefault ["turningLog",[]];
+    if (_entry isEqualTo []) exitWith {"Receiving book: No completed relief entry yet."};
+    _entry params ["_ticket","_when","_arrived","_patrol"];
+    private _text=format ["Nasua receiving book: %1 fit for road watch. %2.",count _arrived,["Paired patrol postponed","Paired patrol committed"] select _patrol];
+    ["post-book/"+_ticket,"Nasua receiving book",_site,_text,_when] call AFW_fnc_fieldIntel;
+    _text
+};
 if (_action=="turningLog") exitWith {
     private _s=AFW_state get "shift";
     private _entry=(((AFW_state get "campaign") get "districts") get "north") getOrDefault ["turningLog",[]];
@@ -26,7 +37,7 @@ if (_action find "share/"==0) exitWith {
 };
 private _kit=AFW_state get "fieldKit";
 if (_action=="cameraIssue") exitWith {
-    if (_actor distance mapX>7 || {_kit get "state"!="store"}) exitWith {"Check the field camera sign-out at HQ."};
+    if (!([_actor] call AFW_fnc_atSupply) || {_kit get "state"!="store"}) exitWith {"Check the field camera sign-out at HQ."};
     _kit set ["state","carried"];_kit set ["holder",_uid];
     "Camera 01 signed out. At your chosen site face the road and select Set up field camera in Local actions."
 };

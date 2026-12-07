@@ -1,6 +1,7 @@
 #include "..\defines.inc"
 FIX_LINE_NUMBERS()
 
+if (missionNamespace getVariable ["AFW_DistrictPilot",false]) exitWith {["supplier"] call AFW_fnc_opsMenu};
 private _lootCrateType = FactionGet(reb,"lootCrate");
 private _cost = lootCratePrice;
 private _resourcesFIA = 0;

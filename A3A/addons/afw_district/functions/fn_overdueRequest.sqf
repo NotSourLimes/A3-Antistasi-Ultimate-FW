@@ -26,13 +26,22 @@ if (_action in ["take","delegate","recover"]) exitWith {
         ["delegated","Ema: I have called La Rochelle. The duty officers will check our signed stop when free."] call _note
     };
     if (_c get "station"=="checked") exitWith {["search","Ema: The station confirmed the mechanics' refuge. Look there for Miri and NAS 14."] call _note};
-    ["clerk","Ema: Meet me at the Nasua workshop desk. I have Miri's last check-in."] call _note
+    ["clerk",(call AFW_fnc_overdueView) # 9] call _note
+};
+if (_action=="checkSlip" && {_stage in ["clerk","witness"]}) exitWith {
+    if (_c get "station"=="checked") exitWith {["search","Station copy: Miri signed for the mechanics' refuge. Her return has not been confirmed."] call _note};
+    _c set ["station","waiting"];"Station: Request received. We will read you the filed stop when the duty crew is free. You can leave the workshop approach."
 };
 private _role=_target getVariable ["AFW_collectionRole",""];
 if (isNull _target || {!alive _target} || {_actor distance _target>8} || {!isNull objectParent _actor} ||
     {AFW_overdueObjects getOrDefault [_role,objNull]!=_target}) exitWith {"Approach the named person or the signed collection book."};
+if (_action=="checkMiri" && {_role=="mechanic"} && {_stage=="search"}) exitWith {
+    private _line="Miri Varo: I'm here with the collection van. Come back when you're ready to take me home. I'll wait here.";
+    (_c get "reports") pushBackUnique _line;_line
+};
 if (_action=="spares" && {_role=="mechanic"}) exitWith {["workshopDeliver",_actor,false,_target] call AFW_fnc_priorityRequest};
 if (_action=="ask" && {_role=="clerk"} && {_stage=="clerk"}) exitWith {
+    if !((call AFW_fnc_overdueView) # 8) exitWith {(call AFW_fnc_overdueView) # 9};
     ["witness","Ema: Miri Varo signed out NAS 14 for a parts collection. Ask Niko about the van. He works here by day and stays at the mechanics' refuge after closing. My book has the delivery address."] call _note
 };
 if (_action=="book" && {_role=="book"} && {_stage in ["clerk","witness"]}) exitWith {

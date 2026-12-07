@@ -26,6 +26,9 @@ params[
     ["_mode","onLoad"], ["_params",[]]
 ];
 
+if (missionNamespace getVariable ["AFW_DistrictPilot",false]) exitWith {
+    if (_mode=="onLoad") then {closeDialog 0; ["supplier"] call AFW_fnc_opsMenu};
+};
 switch (_mode) do
 {
     case ("switchTab"):

@@ -18,6 +18,7 @@ FIX_LINE_NUMBERS()
 
 params ["_unit", "_itemClass"];
 
+if (missionNamespace getVariable ["AFW_DistrictPilot",false]) exitWith {["supplier"] call AFW_fnc_opsMenu};
 if (isNull _unit) exitWith { Error("Unit is null") };
 if (!isClass (configFile/"CfgVehicles"/_itemClass)) exitWith { Error_1("Class %1 does not exist",_itemClass) };
 if !(_itemClass in A3A_utilityItemsHM) exitWith { Error_1("Class %1 is not a buyable item",_itemClass) };

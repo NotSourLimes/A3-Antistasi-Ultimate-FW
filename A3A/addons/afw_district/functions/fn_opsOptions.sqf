@@ -12,7 +12,7 @@ private _add = {
 private _balloon=_board getOrDefault ["balloon",[]];
 if (_balloon isNotEqualTo []) then {
     _balloon params ["_state","_holder","_position","_charge"];
-    if (_mode=="supplier" && {_atHQ} && {_state=="store" || {_state=="spent" && {_holder==getPlayerUID player}}}) then {
+    if (_mode=="supplier" && {[player] call AFW_fnc_atSupply} && {_state=="store" || {_state=="spent" && {_holder==getPlayerUID player}}}) then {
         ["Sign out or recharge balloon","balloonIssue","freeField","One recoverable district kit. Six minutes of daylight observation."] call _add;
     };
     if (_mode=="field" && {_state=="carried"} && {_holder==getPlayerUID player}) then {["Raise tethered balloon","balloonPlace","freeField"] call _add};
@@ -24,14 +24,21 @@ if (_mode=="share") then {
     } forEach (_board getOrDefault ["shareable",[]]);
 };
 private _kit=_board getOrDefault ["camera",[]];
-if (_kit isNotEqualTo [] && {_mode=="supplier"} && {_atHQ} && {_kit # 0=="store"}) then {
+if (_kit isNotEqualTo [] && {_mode=="supplier"} && {[player] call AFW_fnc_atSupply} && {_kit # 0=="store"}) then {
     ["Sign out field camera","cameraIssue","freeField","One shared camera. Deploy facing the road from Local actions."] call _add;
 };
 if (_mode=="field") then {
+    if (((_board get "overdue") # 0) in ["clerk","witness"]) then {
+        ["Ask station for Miri's signed stop","checkSlip","overdue",(_board get "overdue") # 9] call _add;
+    };
     ["Mark a possible destination","note","fieldMap","Click a place on the map. Your team will see it as a hypothesis."] call _add;
     if (_kit isNotEqualTo []) then {
         if (_kit # 0=="carried" && {_kit # 1==getPlayerUID player}) then {["Set up field camera","cameraPlace","freeField","Face the road. Camera 01 records visible movement in daylight."] call _add};
         if (_kit # 0 in ["deployed","broken"] && {player distance2D (_kit # 2)<5}) then {["Recover field camera","cameraRecover","freeField"] call _add};
+    };
+    private _turning=_board getOrDefault ["turningSite",[]];
+    if (_turning isNotEqualTo [] && {player distance2D _turning<=7} && {isNull objectParent player}) then {
+        ["Read the turning receiving book","postBook","freeField","Copy the latest dated relief entry to the tablet."] call _add;
     };
     ["Report a patrol at the Nasua turning","sighting","roadDuty","Send a first-hand sighting without taking a contract."] call _add;
     ["Report an occupation transport","convoySight","freeField","Report a visible transport to the field tablet."] call _add;
@@ -90,11 +97,28 @@ if (_mode == "liaison" && {_board get "serviceAssigned" == ""}) then {
     ["Recommend workshop cover","yard","service","Lantern Liaison will cover Nasua on foot. The resistance retains its transport funds."] call _add;
 };
 if (_mode == "supplier") then {
+    {
+        _x params ["_key","_label"];
+        private _pos=_board getOrDefault [_key,[]];
+        if (_pos isNotEqualTo []) then {[format ["Locate %1 (grid %2)",_label,mapGridPosition _pos],_key,"knownSite","Known workplace. Check dated reports before travelling."] call _add};
+    } forEach [["turningSite","Nasua receiving book"],["station","La Rochelle station"]];
+    private _reports=(_board get "fieldReports") select {(_x # 0) in ["Roadside resident","Field camera 01","Tethered balloon 01","Harbour Watch","Nasua receiving book"]};
+    private _latest="No field report received yet.";
+    if (_reports isNotEqualTo []) then {
+        private _byTime=_reports apply {[_x param [6,-1],_forEachIndex]};_byTime sort false;
+        (_reports # (_byTime # 0 # 1)) params ["_source","_when","_grid","_line"];
+        _latest=format ["%1, %2/%3 %4, grid %5: %6",_source,_when # 2,_when # 1,[_when # 3+(_when # 4)/60,"HH:MM"] call BIS_fnc_timeToString,_grid,_line];
+    };
+    ["Read district road reports","road","tablet",_latest+" Check the Nasua turning or the La Rochelle service bay. The workshop table keeps the turning receipt."] call _add;
+    ["Check the workshop appointment","desk","supplierUI",(_board get "overdue") # 9] call _add;
     ["View supplier and ledger","details","supplierUI","Review the team's credits, past payments and the pickup."] call _add;
     if ((_board get "delivery") isNotEqualTo []) then {
         ["Locate supplier offroad","offroad","localMap","Mark AFW HQ02 on the map. This leaves the vehicle and your position unchanged."] call _add;
     };
-    if (_atHQ) then {
+    if (_board get "transportStatus"!="available") then {
+        ["Offroad: "+(_board get "transportStatus"),"details","supplierUI","For a supply hold, deliver the workshop spares. For a paid vehicle use Locate supplier offroad. The sponsor still issues gear free."] call _add;
+    };
+    if ([player] call AFW_fnc_atSupply) then {
         if !(_board get "contributed") then {
             private _balance=_board get "balance";
             private _fund=_board get "resistanceFund";
@@ -116,7 +140,7 @@ if (_mode == "supplier") then {
             private _names = [_kit # 0,_issue # 1 # 0,_kit # 3,_kit # 4,_kit # 5] apply {getText (configFile >> "CfgWeapons" >> _x >> "displayName")};
             _names pushBack getText (configFile >> "CfgVehicles" >> (_kit # 6) >> "displayName");
             if (count (_issue param [5,[]]) == 10) then {
-                ["Reissue PMC Field Draft","reissue","hq","Refit from the authored issue using installed equipment. Retains your equipped pack and cargo."] call _add;
+                ["Reissue PMC Field Draft","reissue","hq","Sponsor pays. Free refit of worn equipment. Store loose uniform and vest items first. Your worn backpack and its contents stay with you."] call _add;
             } else {
                 ["Reissue sponsor kit","reissue","hq","Free. " + (_names joinString ", ") + ". Retains your equipped pack and cargo."] call _add;
             };
@@ -127,7 +151,7 @@ if (_mode == "supplier") then {
 if (_mode == "solo" && {_solo}) then {
     ["Return to HQ on foot","hq","fieldRoute","Dismount before travelling. Your vehicle stays where you left it."] call _add;
     if ((((AFW_board # 1) get "fieldRoute") # 0) isNotEqualTo []) then {
-        ["Travel to objective","onward","fieldRoute","Moves you on foot to the safe approach. Vehicles stay where you parked them."] call _add;
+        ["Travel to objective","onward","fieldRoute","Moves you on foot to the marked approach. Vehicles stay where you parked them."] call _add;
     };
 };
 if (_mode == "solo" && {_solo} && {_atHQ}) then {

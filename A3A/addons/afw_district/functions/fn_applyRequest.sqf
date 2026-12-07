@@ -92,7 +92,8 @@ if (_id == "hq") exitWith {
             call AFW_fnc_publish;
         };
     };
-    if (_actor distance mapX > 7 || {!isNull objectParent _actor}) exitWith {};
+    if (_operation=="districtVisit" && {_actor distance mapX>7}) exitWith {};
+    if !([_actor] call AFW_fnc_atSupply) exitWith {"Visit the HQ flag, vehicle box, arsenal crate or map on foot." remoteExecCall ["systemChat",_sender]};
     if (_operation == "districtVisit") exitWith {
         private _site = (AFW_state get "districtTurn") param [1, []];
         if (_listenHost && {missionNamespace getVariable ["AFW_SoloTest", false]} &&

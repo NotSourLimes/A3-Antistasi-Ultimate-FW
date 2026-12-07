@@ -28,6 +28,7 @@ params [
 
 if (!isServer) exitWith {};
 if (isNull _unit) exitWith {};
+if (missionNamespace getVariable ["AFW_DistrictPilot",false]) exitWith {};
 if (!alive _unit) exitWith {};
 if (_amt < 1) exitWith {};
 if (_price < 0) exitWith {};

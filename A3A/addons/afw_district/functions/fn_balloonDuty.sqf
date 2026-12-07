@@ -34,7 +34,7 @@ if (_action=="tick") exitWith {
 };
 private _uid=getPlayerUID _actor;if (_uid=="") then {_uid=netId _actor};
 if (_action=="balloonIssue") exitWith {
-    if (_actor distance mapX>7 || {!(_state in ["store","spent"])} || {_state=="spent" && {_kit get "holder"!=_uid}}) exitWith {"Check the balloon sign-out at HQ."};
+    if (!([_actor] call AFW_fnc_atSupply) || {!(_state in ["store","spent"])} || {_state=="spent" && {_kit get "holder"!=_uid}}) exitWith {"Check the balloon sign-out at HQ."};
     _kit set ["holder",_uid];_kit set ["state","carried"];_kit set ["remaining",360];
     "Balloon 01 signed out. Use Local actions on dry, open ground. Six minutes of powered observation."
 };

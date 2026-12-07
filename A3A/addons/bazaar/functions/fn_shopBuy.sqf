@@ -15,6 +15,7 @@ if (_mode == "wanted") exitWith {
 		call ABZ_fnc_shopFillList;
 	};
 };
+if (missionNamespace getVariable ["AFW_DistrictPilot",false]) exitWith {closeDialog 0; ["supplier"] call AFW_fnc_opsMenu};
 private _shop = uiNamespace getVariable ["ABZ_shop", []];
 private _lnb = _d displayCtrl ABZ_IDC_ITEMLIST;
 private _row = lnbCurSelRow _lnb;

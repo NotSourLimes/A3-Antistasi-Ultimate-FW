@@ -21,6 +21,7 @@ if (_id=="fieldMap") exitWith {
     }];
     [] spawn {waitUntil {uiSleep 0.2;!visibleMap};if (!isNil "AFW_noteMap") then {removeMissionEventHandler ["MapSingleClick",AFW_noteMap];AFW_noteMap=nil}};
 };
+if (_id=="knownSite") exitWith {[((AFW_board # 1) get _operation)] call AFW_fnc_locate};
 if (_id=="tablet") exitWith {["tablet"] call AFW_fnc_opsMenu};
 if (_id == "localMap") exitWith {[(AFW_board # 1) get (["delivery","momeaArea"] select (_operation == "road"))] call AFW_fnc_locate};
 if (_id == "supplierUI") exitWith {[_operation] spawn AFW_fnc_supplierView};

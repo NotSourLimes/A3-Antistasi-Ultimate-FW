@@ -3,7 +3,7 @@ params ["_visitors"];
 if (!isServer || {isRemoteExecuted} || {_visitors isEqualTo []}) exitWith {};
 private _c=AFW_state get "overdue";
 private _stage=_c get "stage";
-private _desk=(call AFW_fnc_overdueView) # 4;
+private _desk=((AFW_state get "anchors") get "yard") getPos [15,100];
 private _shelter=(AFW_state get "anchors") get "refuge";
 private _open=daytime>=7 && {daytime<18};
 private _shift=([_shelter,_desk] select _open) getPos [6,230];
@@ -69,6 +69,7 @@ if (_active) then {
         };
     };
 } forEach _roles;
+[_c,_desk] call AFW_fnc_deskCheck;
 private _resident=AFW_overdueObjects getOrDefault ["resident",objNull];
 if (alive _resident && {_resident distance2D _shift>8} && {_resident getVariable ["AFW_shift",""]!=str _open}) then {
     _resident setVariable ["AFW_shift",str _open];_resident enableAI "PATH";_resident doMove _shift;
@@ -81,8 +82,8 @@ if (_c get "station"=="waiting" && {AFW_state get "duty"=="station"} && {AFW_sta
     };
     if (_ready<0) then {
         _c set ["station","checked"];
-        (_c get "reports") pushBack "La Rochelle duty desk: Ema read us the signed refuge collection. Nobody has signed Miri back in.";
-        if (_stage=="witness") then {_c set ["stage","search"]};
+        (_c get "reports") pushBack "La Rochelle duty desk: the filed collection slip gives the mechanics' refuge. Nobody has signed Miri back in.";
+        if (_stage in ["clerk","witness"]) then {_c set ["stage","search"]};
         diag_log "[AFW] NAS-COL-01 | station cross-check complete | duty crew remained at station";
     };
 };
