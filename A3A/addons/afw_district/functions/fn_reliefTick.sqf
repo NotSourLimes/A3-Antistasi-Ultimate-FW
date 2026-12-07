@@ -55,6 +55,10 @@ private _releaseWatch={
         private _u=AFW_reliefObjects getOrDefault [_x,objNull];
         if (!isNull _u) then {
             if (alive _u && {_visitors findIf {_x distance2D _u<160}>=0}) then {
+                if (_u getVariable ["AFW_escortGroup",false]) then {
+                    _u forceWalk false;_u setVariable ["AFW_escortGroup",false];
+                    private _group=AFW_reliefGroups getOrDefault ["ally",grpNull];if (!isNull _group) then {[_u] joinSilent _group};
+                };
                 _u setVariable ["AFW_actorId",_x,true];AFW_objects set [_x,_u];AFW_groups set ["allies",group _u];
             } else {deleteVehicle _u};
             AFW_reliefObjects deleteAt _x;

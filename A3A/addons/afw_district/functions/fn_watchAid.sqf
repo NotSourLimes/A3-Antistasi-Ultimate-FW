@@ -26,6 +26,11 @@ if (_action=="tick") exitWith {
         if (_aid get "absence">=45) then {_aid set ["stage","abandoned"];if (!isNull _unit) then {_unit setVariable ["AFW_shiftOrder",[]]}};
     };
     _aid set ["absence",0];
+    if (local _unit && {!(_unit getVariable ["AFW_escortGroup",false])}) then {
+        private _group=createGroup [teamPlayer,true];[_unit] joinSilent _group;
+        AFW_reliefGroups set ["walking",_group];_unit setVariable ["AFW_escortGroup",true];
+        _group setCombatMode "GREEN";_unit forceWalk true;
+    };
     if (local _unit && {_unit distance _clerk>6} && {unitReady _unit || {!(_unit getVariable ["AFW_escortMoving",false])}}) then {
         _unit setVariable ["AFW_escortMoving",true];_unit doMove (getPosATL _clerk)
     };

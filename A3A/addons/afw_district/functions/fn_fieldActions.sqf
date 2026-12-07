@@ -3,7 +3,7 @@ if (!isServer || {isRemoteExecuted} || {!alive _actor}) exitWith {""};
 if (_action in ["watchHelp","watchReceive"]) exitWith {[_action,_actor,_target] call AFW_fnc_watchAid};
 if (_action=="turningLog") exitWith {
     private _s=AFW_state get "shift";
-    private _entry=((((AFW_state get "campaign") get "districts") get "north") getOrDefault ["turningLog",[]];
+    private _entry=(((AFW_state get "campaign") get "districts") get "north") getOrDefault ["turningLog",[]];
     if (_entry isEqualTo [] || {isNull _target} || {_target!=AFW_shiftLocal getOrDefault ["truck",objNull]} || {!alive _target} || {_actor distance _target>5} || {!isNull objectParent _actor} || {_s get "phase"!="closed"} || {_entry # 0!=_s getOrDefault ["ticket","LR-RELIEF-01"]}) exitWith {"There is no completed watch entry here."};
     format ["LR 17 duty book, Nasua turning: %1 fit for road watch. %2.",count (_entry # 2),["Paired patrol postponed","Paired patrol went out"] select (_entry # 3)]
 };
