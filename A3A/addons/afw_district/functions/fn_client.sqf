@@ -85,9 +85,24 @@ if (!hasInterface) exitWith {};
 
         AFW_board params ["_revision", "_view"];
         {
+            if (!isNull _x && {!(_x getVariable ["AFW_escortAction",false])}) then {
+                _x setVariable ["AFW_escortAction",true];
+                _x addAction [format ["%1: Help me walk to Ema's desk",name _x],_send,["watchHelp","freeField"],4,true,true,"","alive _this && {isNull objectParent _this} && {_target in ((AFW_board # 1) getOrDefault ['watchWounded',[]])}",6];
+            };
+        } forEach (_view getOrDefault ["watchWounded",[]]);
+        private _book=_view getOrDefault ["turningBook",objNull];
+        if (!isNull _book && {!(_book getVariable ["AFW_logAction",false])}) then {
+            _book setVariable ["AFW_logAction",true];
+            _book addAction ["Read LR 17's turning duty book",_send,["turningLog","freeField"],2,false,true,"","alive _this && {_target==((AFW_board # 1) getOrDefault ['turningBook',objNull])}",5];
+        };
+        {
             private _target=_x;
             if (isNull _target || {_target getVariable ["AFW_collectionActions",false]}) then {continue};
             private _role=_target getVariable ["AFW_collectionRole",""];
+            if (_role=="clerk") then {
+                _target addAction ["Sign the Watch casualty in with Ema",_send,["watchReceive","freeField"],4,true,true,"","alive _this && {((AFW_board # 1) getOrDefault ['watchEscort',''])=='walking'}",6];
+                _target addAction ["Ask Ema who came back",_send,["watchBook","freeField"],1,false,true,"","alive _this",6];
+            };
             private _actions=switch (_role) do {
                 case "clerk": {[["Ask Ema about Miri","ask",["clerk"]],["Ask Ema who returned","read",["closed"]]]};
                 case "resident": {[["Ask Niko about NAS 14","ask",["witness"]]]};

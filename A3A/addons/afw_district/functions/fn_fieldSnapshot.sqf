@@ -1,5 +1,8 @@
 private _shift=AFW_state get "shift";
 if ("actors" in _shift) then {[_shift,false,AFW_reliefObjects,AFW_reliefGroups] call AFW_fnc_campaignActors};
+if ("actors" in _shift) then {
+    {private _r=(_shift get "actors") getOrDefault [_x,[]];if (_r isNotEqualTo [] && {!isNull _y}) then {_r set [6,getUnitLoadout _y]}} forEach AFW_reliefObjects;
+};
 private _truck=AFW_shiftLocal getOrDefault ["truck",objNull];
 if (!isNull _truck) then {
     _shift set ["position",getPosATL _truck];_shift set ["heading",getDir _truck];_shift set ["damage",damage _truck];

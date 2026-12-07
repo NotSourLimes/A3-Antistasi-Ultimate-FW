@@ -26,6 +26,7 @@ private _build=createHashMap;
     private _near=[_rec # 2,[370,550] select (!isNull _obj)] call _within;
     if (_near && {_rec # 5}) then {_build set [_id,_rec]};
     if (!_near && {!isNull _obj}) then {
+        _rec set [6,getUnitLoadout _obj];
         _rec set [2,getPosATL _obj];_rec set [3,getDir _obj];_rec set [4,damage _obj];_rec set [5,alive _obj];
         deleteVehicle _obj;AFW_reliefObjects deleteAt _id;
     };
@@ -46,6 +47,9 @@ private _new=(keys _build) select {!(_x in AFW_reliefObjects)};
 {
     private _u=AFW_reliefObjects get _x;
     if (isNull _u) then {continue};
+    private _record=_members get _x;
+    if (count _record>6) then {_u setUnitLoadout (_record # 6)};
+    if (_x in (_s get "allies")) then {_u setName ((AFW_specs get _x) # 5)};
     if (_phase=="outbound" && {_x in (_s get "seated")} && {!isNull _truck}) then {
         if (isNull driver _truck) then {_u assignAsDriver _truck;_u moveInDriver _truck} else {_u assignAsCargo _truck;_u moveInCargo _truck};
     };
@@ -58,6 +62,8 @@ if (_phase=="outbound" && {!isNull _truck} && {isNull driver _truck} && {canMove
     private _unit=_y;
     if (!alive _unit || {!local _unit}) then {continue};
     private _ally=_x in (_s get "allies");
+    private _aid=_s getOrDefault ["watchAid",createHashMap];
+    if (_ally && {_aid getOrDefault ["id",""]==_x} && {_aid get "stage" in ["walking","desk","released"]}) then {continue};
     private _goal=if (_ally) then {_dest getPos [28,210]} else {_dest};
     if (_phase=="return") then {_goal=if (_x in (_s get "returning")) then {_s get "origin"} else {_dest}};
     if (_phase=="patrol") then {_goal=_s get "patrolStop"};
