@@ -19,7 +19,7 @@ if (_mode == "confirm") exitWith {
     private _quote = if (_bay isEqualTo []) then {"A clear bay near HQ or the La Rochelle fallback is needed."} else {format ["Preferred pickup, grid %1.", mapGridPosition _bay]};
     private _message = format ["Buy one PMC offroad for %1 credits?<br/>Shared funds %2 → %3.<br/>%4<br/>La Rochelle is the fallback if the ground near HQ is unsuitable. If delivery stays blocked, cancel for a full refund. The delivered offroad belongs to the team.",
         _vehiclePrice, _balance, _balance - _vehiclePrice, _quote];
-    if (_balance < _vehiclePrice || {_bay isEqualTo []}) exitWith { hint parseText _message };
+    if (_bay isEqualTo []) exitWith {hint "The supplier cannot find a clear pickup bay. Keep your credits and check again later."};
     if ([parseText _message, "Confirm offroad purchase", "Buy offroad", "Cancel"] call BIS_fnc_guiMessage) then {
         if (isServer && {local player}) then {
             isNil { [player, "transport", "hq", clientOwner] call AFW_fnc_applyRequest };

@@ -8,11 +8,18 @@ private _open = daytime >= 7 && {daytime < 18};
 private _witness = [_shelter,_desk] select _open;
 private _call=_case getOrDefault ["deskCall",[]];
 private _fresh=_call isNotEqualTo [] && {(AFW_state getOrDefault ["fieldClock",0])-(_call # 1)<=75} && {_open};
-private _invite=_fresh && {_call # 0=="available"};
+private _shift=AFW_state getOrDefault ["shift",createHashMap];
+private _warning=(AFW_state getOrDefault ["fieldReports",createHashMap]) getOrDefault ["contact/"+(_shift getOrDefault ["ticket","LR-RELIEF-01"]),[]];
+private _watchWarned=_warning isNotEqualTo [] && {(AFW_state getOrDefault ["fieldClock",0])-(_warning param [6,-1000])<=90};
+private _invite=_fresh && {_call # 0=="available"} && {!_watchWarned};
 private _last=if (_call isEqualTo []) then {""} else {private _d=_call # 2;format [" Last call %1/%2 %3. %4",_d # 2,_d # 1,[_d # 3+(_d # 4)/60,"HH:MM"] call BIS_fnc_timeToString,_call # 3]};
 private _message=if (_invite) then {_last} else {
     if (_fresh) then {_last+" You can leave and ask the station for Miri's signed stop from Local actions."}
     else {if (_call isNotEqualTo [] && {_call # 0!="available"}) exitWith {"The last warning has not been updated."+_last+" No current appointment."}; "Collection office: No current appointment. The marker is the workplace. Ask the station for the signed stop from Local actions, or check back later."}
+};
+if (_watchWarned) then {
+    private _when=_warning # 1;
+    _message=format ["Harbour Watch reported contact at %1, grid %2. The desk appointment is on hold. You can withdraw and ask the station for Miri's signed stop.",[_when # 3+(_when # 4)/60,"HH:MM"] call BIS_fnc_timeToString,_warning # 2];
 };
 private _route = switch (_stage) do {
     case "clerk": {[if (_invite) then {_desk} else {[]},if (_invite) then {_desk} else {[]},"Nasua collection enquiry",_message,false]};
@@ -28,7 +35,7 @@ private _route = switch (_stage) do {
     case "recovery": {private _pos=_case get "lastSeen"; [_pos,_pos,"Nasua collection van","Bring NAS 14 back to the workshop desk and park beside the collection book.",true]};
     default {[]};
 };
-if (_stage in ["walk","drive","recovery","witness"] && {_fresh && {!_invite}}) then {
+if (_stage in ["walk","drive","recovery","witness"] && {_watchWarned || {_fresh && {!_invite}}}) then {
     _route set [0,[]];_route set [1,[]];_route set [3,_message];_route set [4,false];
 };
 [_stage,_route,+(_case get "reports"),_case get "receipt",_desk,_case get "station",_case get "receipt"=="both" && {!(_case getOrDefault ["issued",false])},call AFW_fnc_workshopDesk,_invite,_message]
