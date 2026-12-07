@@ -1,5 +1,8 @@
 // Older slots mixed station correspondence and team cards in one saved map.
 params ["_state"];
+// The older service-truck log was already shared; preserve the team's legitimate history.
+private _run=_state getOrDefault ["serviceRun",createHashMap];
+if (!("stationArchive" in _state) && {_run getOrDefault ["witness",""]!=""}) then {_run set ["witnessShared",true]};
 private _notes=_state get "fieldReports";private _loans=_state get "loanBook";
 private _private=_state getOrDefault ["stationArchive",createHashMap,true];
 private _watch=_state get "watchInbox";

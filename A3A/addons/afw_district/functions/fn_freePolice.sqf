@@ -6,9 +6,9 @@ if (count _sites<3) exitWith {};
 {
     _x params ["_id","_place","_owner","_name","_bay","_neighbour"];
     private _awake={params ["_person"];alive _person && {lifeState _person!="INCAPACITATED"} && {behaviour _person!="COMBAT"}};
-    private _sight={params ["_person","_subject","_ignore"];
+    private _sight={params ["_person","_subject","_ignore",["_range",28]];
         if !([_person] call _awake) exitWith {""};
-        [true,_person distance _subject,cos ((_person getDir _subject)-getDir _person),[_person,"VIEW",_ignore] checkVisibility [eyePos _person,aimPos _subject],fog] call AFW_fnc_witnessEvidence
+        [true,_person distance _subject,cos ((_person getDir _subject)-getDir _person),[_person,"VIEW",_ignore] checkVisibility [eyePos _person,aimPos _subject],fog,_range] call AFW_fnc_witnessEvidence
     };
     private _rec=_book getOrDefault [_id,createHashMap,true];
     if (count _rec==0) then {
@@ -17,11 +17,11 @@ if (count _sites<3) exitWith {};
         {_rec set _x} forEach [["home",+_spot],["position",+_spot],["heading",0],["damage",0],["fuel",1],["permit",""],["last",""],["case",""],["name",_name],["bay",+_bay]];
     };
     private _passing=AFW_shiftLocal getOrDefault ["truck",objNull];
-    if (alive _passing && {abs speed _passing>3} && {_owner distance2D _place<65} && {alive _owner}) then {
+    if (sunOrMoon>0.25 && {alive _passing} && {abs speed _passing>3} && {_owner distance2D _place<65} && {alive _owner}) then {
         private _s=AFW_state get "shift";private _event="resident/"+_id+"/"+(_s getOrDefault ["ticket","LR-RELIEF-01"]);
         private _memory=_rec getOrDefault ["roadMemory",[]];
         if ((_memory param [0,""])!=_event) then {
-            private _seen=[_owner,_passing,_passing] call _sight;
+            private _seen=[_owner,_passing,_passing,84] call _sight;
             if (_seen!="") then {
                 private _v=velocity _passing;
                 private _bearing=(((_v # 0) atan2 (_v # 1))+360) mod 360;
