@@ -36,6 +36,8 @@ if (_phase=="waiting") exitWith {
         ["enemy",_ids],["allies",_allies],["actors",_actors],["seated",+_ids],["damage",0],["mobile",true],["fuel",1],["age",0],["returning",[]]];
     diag_log format ["[AFW] Shift ordered %1 %2 to Nasua | Harbour Watch %3",_ticket,_ids,_allies];
 };
+// Close the preceding interval under its previous owner before streaming any actor.
+if (_phase=="contact" && {_s getOrDefault ["order","relief"]=="relief"}) then {[_s] call AFW_fnc_contactInterval};
 [_s,_visitors] call AFW_fnc_reliefWorld;
 private _members=_s get "actors";private _dest=_s get "destination";private _origin=_s get "origin";private _pos=_s get "position";
 private _walk={
@@ -48,10 +50,15 @@ private _age=(_s get "age")+1;_s set ["age",_age];
 private _releaseWatch={
     {
         private _r=_members get _x;private _saved=_roster get _x;
+        if (count _r>6) then {_saved set [6,+(_r # 6)]};
         _saved set [0,_r # 5];_saved set [1,+(_r # 2)];_saved set [3,_r # 4];
         private _u=AFW_reliefObjects getOrDefault [_x,objNull];
         if (!isNull _u) then {
             if (alive _u && {_visitors findIf {_x distance2D _u<160}>=0}) then {
+                if (_u getVariable ["AFW_escortGroup",false]) then {
+                    _u forceWalk false;_u setVariable ["AFW_escortGroup",false];
+                    private _group=AFW_reliefGroups getOrDefault ["ally",grpNull];if (!isNull _group) then {[_u] joinSilent _group};
+                };
                 _u setVariable ["AFW_actorId",_x,true];AFW_objects set [_x,_u];AFW_groups set ["allies",group _u];
             } else {deleteVehicle _u};
             AFW_reliefObjects deleteAt _x;
@@ -60,14 +67,24 @@ private _releaseWatch={
     } forEach (_s get "allies");
     if (_watch # 2==_ticket) then {
         _watch set [2,""];
-        ["watch-return","Harbour Watch",_dest,"Our workshop shift ended. Check the turning for the truck."] call AFW_fnc_fieldIntel;
+        private _fitNames=(_s get "allies") select {private _r=_roster get _x;_r # 0 && {_r # 3<0.46}};
+        private _names=_fitNames apply {(AFW_specs get _x) # 5};
+        if ((_s get "allies") findIf {(_roster get _x) # 0}>=0) then {
+        ["watch-return/"+_ticket,"Harbour Watch",_refuge,format ["Workshop shift accounted for. Available for duty: %1. %2",if (_names isEqualTo []) then {"nobody"} else {_names joinString ", "},["The two-person escort must wait.","Our pair can take an escort duty."] select (count _names>=2)]] call AFW_fnc_fieldIntel;
+        };
     };
     _s set ["allies",[]];
 };
 private _refuge=(AFW_state get "anchors") get "refuge";
+private _aid=_s getOrDefault ["watchAid",createHashMap];
+if (count _aid>0) then {["tick",objNull,objNull,_visitors] call AFW_fnc_watchAid};
 if (_s getOrDefault ["watchReturning",false]) then {
     private _atRefuge=true;
     {private _r=_members get _x;if (_r # 5) then {
+        if (_x==_aid getOrDefault ["id",""] && {_aid get "stage" in ["walking","desk","released"]}) then {
+            if (_aid get "stage"!="released") then {_atRefuge=false};
+            continue
+        };
         [_x,_refuge,3] call _walk;
         if ((_r # 2) distance2D _refuge>18) then {_atRefuge=false};
     }} forEach (_s get "allies");
@@ -100,15 +117,7 @@ if (_phase=="contact") then {
         _s set ["origin",+_home];_s set ["returning",+(_s get "enemy")];
         _s set ["serviceDone",_arrived];_s set ["phase","return"];_s set ["age",0];
     };
-    private _liveEncounter=(values AFW_reliefObjects) findIf {alive _x && {_x distance2D _dest<150}}>=0;
-    private _allies=_s get "allies";
-    private _opposed=_pos distance2D _dest<45 && {_allies findIf {(_members get _x) # 5 && {(_members get _x) # 4<0.46}}>=0};
-    if (_opposed && {_age<([40,100] select _liveEncounter)}) exitWith {};
-    // A remote contested shift costs the escort one injury. Live combat supplies its own casualties.
-    if (_opposed && {!_liveEncounter} && {(_s get "enemy") findIf {private _r=_members get _x;!(_r # 5) || {_r # 4>=0.46}}<0}) then {
-        private _guard=_members get ((_s get "enemy") # 1);_guard set [4,(_guard # 4) max 0.5];
-        private _ally=_members get (_allies # 0);_ally set [4,(_ally # 4) max 0.48];
-    };
+    if (_s getOrDefault ["contactStarted",false] && {_age<100} && {_north get "status"=="operating"}) exitWith {};
     private _returning=[];
     {
         private _r=_members get _x;private _entry=_post getOrDefault [_x,["lost",0,""]];
@@ -116,7 +125,7 @@ if (_phase=="contact") then {
             if (_r # 4<0.46 && {(_r # 2) distance2D _dest<60} && {_north get "status"=="operating"}) then {_entry set [2,"NAS-WATCH"]} else {_returning pushBack _x};
         };
     } forEach (_s get "enemy");
-    _s set ["returning",_returning];_s set ["phase","return"];_s set ["age",0];_s set ["watchReturning",_allies isNotEqualTo []];
+    _s set ["returning",_returning];_s set ["phase","return"];_s set ["age",0];_s set ["watchReturning",(_s get "allies") isNotEqualTo []];
 };
 
 if (_phase=="return") then {
@@ -142,6 +151,7 @@ if (_phase=="return") then {
         private _fit=(_s get "enemy") select {private _e=_post getOrDefault [_x,["lost",0,""]];_e # 0=="fit" && {_e # 2=="NAS-WATCH"} && {(_members get _x) # 5}};
         private _can=count _fit>=2 && {_north get "status"=="operating"};
         if (_can) then {{(_post get _x) set [2,"NAS-PATROL"]} forEach _fit};
+        _north set ["turningLog",[_ticket,+date,+_fit,_can]];
         _s set ["next",["patrol held for lack of crew","paired road patrol"] select _can];
         _s set ["patrolStop",_s getOrDefault ["approach",+_dest]];_s set ["phase",["hold","patrol"] select _can];_s set ["age",0];
         diag_log format ["[AFW] Relief settlement | fit at Nasua %1 | %2",_fit,_s get "next"];

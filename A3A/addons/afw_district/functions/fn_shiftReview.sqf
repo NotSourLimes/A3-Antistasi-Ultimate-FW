@@ -37,7 +37,7 @@ if (_service) then {
 if (count _ids!=2) exitWith {_s set ["reviewNote","No two available crew at the vehicle."]};
 private _goal=[_yard,_base] select _service;private _actors=createHashMap;
 {_actors set [_x,["B_T_Soldier_F","enemy",+_pos,0,0,true]]} forEach _ids;
-{_s deleteAt _x} forEach ["freightPath","freightRouteFailed","freightReason","approach","serviceDone"];
+{_s deleteAt _x} forEach ["freightPath","freightRouteFailed","freightReason","approach","serviceDone","watchAid","contactStarted","remoteElapsed","contactRisk","remoteSettled"];
 AFW_shiftLocal deleteAt "freightSearch";
 {_s set _x} forEach [["ticket",_ticket],["serial",_serial],["order",["relief","service"] select _service],["decision",["relieve the Nasua turning","return LR 17 for station service"] select _service],["origin",+_pos],["position",+_pos],["destination",+_goal],["actors",_actors],["enemy",_ids],["seated",+_ids],["allies",[]],["returning",[]],["age",0],["phase","outbound"],["lastOdo",+_pos],["distance",_mileage],["atNasua",_arrivals-_ids]];
 _s getOrDefault ["fuel",1,true];_s getOrDefault ["damage",0,true];_s getOrDefault ["mobile",true,true];_s getOrDefault ["heading",_pos getDir _goal,true];

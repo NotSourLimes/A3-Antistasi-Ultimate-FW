@@ -35,6 +35,8 @@ class CfgFunctions {
             class freePolice {};
             class freeWorld {};
             class reliefTick {};
+            class contactInterval {};
+            class watchAid {};
             class reliefWorld {};
             class fieldSnapshot {};
             class roadView {};

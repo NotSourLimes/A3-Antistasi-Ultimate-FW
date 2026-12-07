@@ -58,6 +58,10 @@ if (_campaign isNotEqualTo []) then {
 private _board = AFW_board # 1;
 {
     _x params ["_source","_when","_grid","_summary"];
+    if (_source=="Harbour Watch" && {count _x>=7}) then {
+        private _minutes=floor (((_board getOrDefault ["watchMinute",0])-floor ((_x # 6)/60)) max 0);
+        _summary=_summary+format [" · %1",["within the last minute",format ["about %1 active minutes ago",_minutes]] select (_minutes>0)];
+    };
     if (count _x>=6 && {_when isNotEqualTo (_x # 5)}) then {private _d=_x # 5;_summary=_summary+format [" (delivered %1/%2 %3)",_d # 2,_d # 1,[_d # 3+(_d # 4)/60,"HH:MM"] call BIS_fnc_timeToString]};
     _body=format ["<t color='#9db8ac'>%1 · grid %2</t><br/>%3/%4 %5 · %6<br/><br/>%7",_source,_grid,_when # 2,_when # 1,[_when # 3+(_when # 4)/60,"HH:MM"] call BIS_fnc_timeToString,_summary,_body];
 } forEach (_board getOrDefault ["fieldReports",[]]);

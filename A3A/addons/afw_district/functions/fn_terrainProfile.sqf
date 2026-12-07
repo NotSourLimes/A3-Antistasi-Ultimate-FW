@@ -12,8 +12,8 @@ private _actors = createHashMapFromArray [
     ["NAS-OCC-01-C", ["occupation", "B_T_Soldier_F", "staging", 8, 270, "Rifleman"]],
     ["NAS-OCC-01-D", ["occupation", "B_T_Soldier_GL_F", "staging", 12, 180, "Grenadier"]],
     ["NAS-OCC-01-E", ["occupation", "B_T_Soldier_F", "staging", 12, 45, "Rifleman"]],
-    ["NAS-ALL-01-A", ["allies", "I_Soldier_TL_F", "yard", 14, 90, "Coalition lead"]],
-    ["NAS-ALL-01-B", ["allies", "I_Soldier_F", "yard", 16, 270, "Coalition rifleman"]],
+    ["NAS-ALL-01-A", ["allies", "I_Soldier_TL_F", "yard", 14, 90, "Ila Neri"]],
+    ["NAS-ALL-01-B", ["allies", "I_Soldier_F", "yard", 16, 270, "Malo Tavu"]],
     ["NAS-REP-01", ["repair", "C_Man_casual_2_F_tanoan", "yard", 6, 45, "Ana Tane"]],
     ["NAS-REP-02", ["repair", "C_Man_casual_3_F_tanoan", "yard", 6, 225, "Jo Varo"]],
     ["NAS-TRUCK-01", ["vehicle", "C_Offroad_01_F", "yard", 0, 0, "Service offroad"]]

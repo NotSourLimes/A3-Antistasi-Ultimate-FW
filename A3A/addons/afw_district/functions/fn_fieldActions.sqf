@@ -1,5 +1,19 @@
 params ["_action","_actor",["_target",objNull]];
 if (!isServer || {isRemoteExecuted} || {!alive _actor}) exitWith {""};
+if (_action in ["watchHelp","watchReceive"]) exitWith {[_action,_actor,_target] call AFW_fnc_watchAid};
+if (_action=="turningLog") exitWith {
+    private _s=AFW_state get "shift";
+    private _entry=(((AFW_state get "campaign") get "districts") get "north") getOrDefault ["turningLog",[]];
+    if (_entry isEqualTo [] || {isNull _target} || {_target!=AFW_shiftLocal getOrDefault ["truck",objNull]} || {!alive _target} || {_actor distance _target>5} || {!isNull objectParent _actor} || {_s get "phase"!="closed"} || {_entry # 0!=_s getOrDefault ["ticket","LR-RELIEF-01"]}) exitWith {"There is no completed watch entry here."};
+    format ["LR 17 duty book, Nasua turning: %1 fit for road watch. %2.",count (_entry # 2),["Paired patrol postponed","Paired patrol went out"] select (_entry # 3)]
+};
+if (_action=="watchBook") exitWith {
+    if (!alive _target || {_target!=AFW_overdueObjects getOrDefault ["clerk",objNull]} || {_actor distance _target>7}) exitWith {""};
+    private _reports=AFW_state get "fieldReports";private _ids=(keys _reports) select {_x find "desk/"==0};
+    if (_ids isEqualTo []) exitWith {"Ema: Nobody from the Watch has been signed in with a PMC escort."};
+    private _sorted=_ids apply {[(_reports get _x) param [6,0],_x]};_sorted sort false;
+    "Ema's book: "+((_reports get (_sorted # 0 # 1)) # 3)
+};
 private _uid=getPlayerUID _actor;if (_uid=="") then {_uid=netId _actor};
 if (_action find "balloon"==0) exitWith {[_action,_actor] call AFW_fnc_balloonDuty};
 if (_action find "share/"==0) exitWith {
