@@ -35,13 +35,21 @@ if (_mode=="field") then {
     };
     ["Report a patrol at the Nasua turning","sighting","roadDuty","Send a first-hand sighting without taking a contract."] call _add;
     ["Report an occupation transport","convoySight","freeField","Report a visible transport to the field tablet."] call _add;
-    { _x params ["_site","_id","_name"];
-        if (!isNull _site && {player distance _site<9}) then {[format ["Ask %1 for the quad keys",_name],"keys-"+_id,"freeField"] call _add};
-    } forEach [[(nearestObjects [player,["Man"],9] select {_x getVariable ["AFW_actorId",""]=="MOM-SHOP-01"}) param [0,objNull],"MOM","Toma"],
-                [(nearestObjects [player,["Man"],9] select {_x getVariable ["AFW_actorId",""]=="NAS-COL-01/clerk"}) param [0,objNull],"NAS","Ema"]];
-    if ((nearestObjects [player,["Man"],9]) findIf {_x getVariable ["AFW_actorId",""] in ["LR-DUTY-01-A","LR-DUTY-01-B"]}>=0) then {
-        ["Discuss the Momea quad","resolve-MOM","freeField"] call _add;["Discuss the Nasua quad","resolve-NAS","freeField"] call _add;
-    };
+    private _nearIds=(nearestObjects [player,["Man"],9]) apply {_x getVariable ["AFW_actorId",""]};
+    {
+        _x params ["_town","_owner","_actor","_neighbour","_resident"];
+        if (_actor in _nearIds) then {
+            ["Ask "+_owner+" about the road","askRoad-"+_town,"freeField"] call _add;
+            ["Ask "+_owner+" for the quad keys","keys-"+_town,"freeField"] call _add;
+            ["Check the returned quad with "+_owner,"checkStand-"+_town,"freeField"] call _add;
+        };
+        if (_resident in _nearIds) then {["Ask "+_neighbour+" about the quad","neighbour-"+_town,"freeField"] call _add};
+        if (_nearIds findIf {_x in ["LR-DUTY-01-A","LR-DUTY-01-B"]}>=0) then {
+            private _place=["Nasua","Momea"] select (_town=="MOM");
+            ["Ask about the "+_place+" call","station-"+_town,"freeField"] call _add;
+            ["Account for the "+_place+" quad","resolve-"+_town,"freeField","Show your loan slip or confirm its return."] call _add;
+        };
+    } forEach [["NAS","Ema","NAS-COL-01/clerk","Niko","NAS-COL-01/resident"],["MOM","Toma","MOM-SHOP-01","Lina","MOM-CARE-01"]];
 };
 private _busy = _active != "" || {_board get "campaignBusy"} || {((_board getOrDefault ["priorities",[]]) param [1,""])!=""};
 private _freight=_board getOrDefault ["priorities",[]];

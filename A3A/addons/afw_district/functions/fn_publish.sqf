@@ -156,7 +156,7 @@ _view set ["watchMinute",floor ((AFW_state getOrDefault ["fieldClock",0])/60)];
 _view set ["watchWounded",_nearHelp];_view set ["watchEscort",_aid getOrDefault ["stage",""]];
 private _kit=AFW_state get "fieldKit";
 _view set ["camera",[_kit get "state",_kit get "holder",+(_kit get "position")]];
-private _notes=AFW_state get "fieldReports";private _keys=keys _notes;_keys sort true;
+private _notes=AFW_state get "fieldReports";private _keys=(keys _notes) select {_x find "loan-"!=0 && {_x find "watch-reply/loan-"!=0}};_keys sort true;
 private _balloon=AFW_state get "balloon";
 _view set ["balloon",[_balloon get "state",_balloon get "holder",+(_balloon get "position"),ceil ((_balloon get "remaining")/10)*10]];
 _view set ["shareable",(_keys select {_x find "duty-car"<0 && {(_notes get _x) # 0 in ["PMC map note","PMC eyewitness","Tethered balloon 01","Field camera 01","Roadside resident"]}}) apply {[_x,(_notes get _x) select [0,4]]}];

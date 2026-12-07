@@ -55,7 +55,7 @@ private _parkedFreight=(AFW_state getOrDefault ["roadDuty",createHashMap]) getOr
 if (!_parkedFreight) then {[_run,_players,_team] call AFW_fnc_liaisonDuty};
 private _receiver = "supplier-relay" in (AFW_state get "ledger");
 if (!((AFW_state get "duty") in ["outbound","attending"]) || {(_run getOrDefault ["signal",[]]) param [1,""] != AFW_state get "dutyCase"}) then {_run deleteAt "signal"};
-if (_receiver && {_run get "receiverReport" == ""} && {AFW_state get "duty" in ["outbound","attending"]}) then {
+if ((AFW_state get "dutyCase") find "LOAN-"!=0 && {_receiver} && {_run get "receiverReport" == ""} && {AFW_state get "duty" in ["outbound","attending"]}) then {
     private _signal = _run getOrDefault ["signal",[],true];
     if (_signal isEqualTo []) then {_run set ["signal",[+date,AFW_state get "dutyCase",0]]} else {
         _signal set [2,(_signal # 2)+1];

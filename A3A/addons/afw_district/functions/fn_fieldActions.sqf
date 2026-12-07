@@ -18,7 +18,7 @@ private _uid=getPlayerUID _actor;if (_uid=="") then {_uid=netId _actor};
 if (_action find "balloon"==0) exitWith {[_action,_actor] call AFW_fnc_balloonDuty};
 if (_action find "share/"==0) exitWith {
     private _key=_action select [6];private _report=(AFW_state get "fieldReports") getOrDefault [_key,[]];
-    if (_key find "duty-car">=0 || {_report isEqualTo []} || {!(_report # 0 in ["PMC map note","PMC eyewitness","Tethered balloon 01","Field camera 01","Roadside resident"])}) exitWith {"That entry cannot be shared with Harbour Watch."};
+    if (_key find "loan-"==0 || {_key find "duty-car">=0} || {_report isEqualTo []} || {!(_report # 0 in ["PMC map note","PMC eyewitness","Tethered balloon 01","Field camera 01","Roadside resident"])}) exitWith {"That entry cannot be shared with Harbour Watch."};
     private _inbox=AFW_state get "watchInbox";
     if (_key in _inbox) exitWith {"Harbour Watch already has that entry."};
     _inbox set [_key,[+_report,AFW_state get "fieldClock",false,+date]];
@@ -56,26 +56,6 @@ if (_action=="convoySight") exitWith {
     [if ((AFW_state get "shift") getOrDefault ["serial",1]==1) then {"relief-eyes"} else {"eyes-"+((AFW_state get "shift") get "ticket")},"PMC eyewitness",getPosATL _truck,"An occupation transport is here. Its orders are unknown."] call AFW_fnc_fieldIntel;
     "Sighting filed."
 };
-private _id=(_action splitString "-") param [1,""];
-private _record=(AFW_state get "loanBook") getOrDefault [_id,createHashMap];
-if (count _record==0) exitWith {""};
-if (_action=="keys-"+_id) exitWith {
-    private _owner=if (_id=="MOM") then {AFW_objects getOrDefault [(AFW_profile get "streetIds") # 1,objNull]} else {AFW_overdueObjects getOrDefault ["clerk",objNull]};
-    if (!alive _owner || {_actor distance _owner>8} || {!isNull objectParent _actor}) exitWith {"Speak to the owner on foot."};
-    if !(_record get "case" in ["","closed"]) exitWith {"The owner has called La Rochelle station. Return the quad to its stand and speak to the duty crew."};
-    if (_record get "permit"!="" && {_record get "permit"!=_uid}) exitWith {"The quad is already on loan."};
-    _record set ["permit",_uid];private _quad=AFW_shiftLocal getOrDefault [_id,objNull];if (!isNull _quad) then {_quad setVariable ["ownerX",_uid,true]};
-    "You have the owner's permission to drive this quad."
-};
-if (_action=="resolve-"+_id) exitWith {
-    private _officer=AFW_objects getOrDefault [AFW_profile get "investigatorId",objNull];
-    if (!alive _officer || {_actor distance _officer>9} || {!isNull objectParent _actor}) exitWith {"Speak to the duty officer on foot."};
-    if !(_record get "case" in ["queued","assigned","desk"]) exitWith {"There is no open complaint here."};
-    if ((_record get "position") distance2D (_record get "home")>20) exitWith {"The owner is waiting for the quad at its original stand."};
-    if (AFW_state get "dutyCase"=="LOAN-"+(_record getOrDefault ["suffix",_id]) && {AFW_state get "duty" in ["outbound","delayed-outbound","attending"]}) then {AFW_state set ["duty","returning"];AFW_state set ["dutyMotion",[[],0]]};
-    _record set ["case","closed"];_record set ["permit",""];
-    private _quad=AFW_shiftLocal getOrDefault [_id,objNull];if (!isNull _quad) then {_quad setVariable ["ownerX","",true]};
-    ["loan-closed-"+(_record getOrDefault ["suffix",_id]),"La Rochelle station",_record get "home","Quad accounted for. The owner can lend it again."] call AFW_fnc_fieldIntel;
-    "The station has closed the enquiry."
-};
-""
+private _parts=_action splitString "-";
+if (count _parts!=2) exitWith {""};
+[_parts # 0,_parts # 1,_actor,_uid] call AFW_fnc_civilTalk

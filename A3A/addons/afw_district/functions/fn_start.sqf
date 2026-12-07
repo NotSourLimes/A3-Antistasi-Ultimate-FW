@@ -176,6 +176,7 @@ _record getOrDefault ["watchInbox",createHashMap,true];
 _record getOrDefault ["fieldClock",0,true];
 _record getOrDefault ["loanBook",createHashMap,true];
 _record getOrDefault ["fieldReports",createHashMap,true];
+[_record] call AFW_fnc_civilArchive;
 AFW_roadObjects=createHashMap;
 AFW_roadGroups=createHashMap;
 _record getOrDefault ["roadDuty",createHashMap,true];
@@ -235,7 +236,7 @@ AFW_stockExcluded = (markersX + milAdministrationsX) select {
 
 AFW_stockExcluded append (AFW_campaignWorld apply {_x # 3});
 
-diag_log format ["[AFW] Build AFW-R19 | campaign %1 | setup %2 | world %3 | hosted %4", A3A_saveTarget # 1, A3A_saveData get "startType", worldName, !isDedicated];
+diag_log format ["[AFW] Build AFW-R20 | campaign %1 | setup %2 | world %3 | hosted %4", A3A_saveTarget # 1, A3A_saveData get "startType", worldName, !isDedicated];
 diag_log format ["[AFW] %1 district. Anchors %2. Case %3 / %4. Yard %5 / %6 / %7. Active %8.",
     ["Restored", "Opened"] select _new, AFW_state get "anchors", AFW_state get "caseId", AFW_state get "dutyId",
     AFW_state get "yardId", AFW_state get "occupationId", AFW_state get "alliedId", AFW_state get "active"];

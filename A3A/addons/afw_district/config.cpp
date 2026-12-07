@@ -33,6 +33,9 @@ class CfgFunctions {
             class cameraSample {};
             class fieldActions {};
             class freePolice {};
+            class civilArchive {};
+            class civilTalk {};
+            class quadObservation {};
             class freeWorld {};
             class reliefTick {};
             class contactInterval {};
