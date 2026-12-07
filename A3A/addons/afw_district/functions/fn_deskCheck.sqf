@@ -24,5 +24,10 @@ private _line=switch (_state) do {
 };
 if ((_old param [0,""])!=_state || {_clock-(_old param [1,-1000])>=60}) then {
     _case set ["deskCall",[_state,_clock,+date,_line]];
+    if (_state=="available" && {_old param [0,""] in ["soldiers","contact"]}) then {
+        private _card=format ["ema-reopened/%1",_case get "lastAlarm"];
+        [_card,"Ema Viri",getPosATL _ema,_line] call AFW_fnc_fieldIntel;
+        _case set ["lastDeskReport",_card];
+    };
     if ((_old param [0,""])!=_state) then {diag_log format ["[AFW] Workshop check-in | %1 | %2 | seen %3",_state,date,_seen apply {[_x getVariable ["AFW_campaignActor",_x getVariable ["AFW_actorId",""]],typeOf _x]}]};
 };

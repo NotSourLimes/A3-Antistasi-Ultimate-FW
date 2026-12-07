@@ -102,7 +102,7 @@ if (_mode == "supplier") then {
         private _pos=_board getOrDefault [_key,[]];
         if (_pos isNotEqualTo []) then {[format ["Locate %1 (grid %2)",_label,mapGridPosition _pos],_key,"knownSite","Known workplace. Check dated reports before travelling."] call _add};
     } forEach [["turningSite","Nasua receiving book"],["station","La Rochelle station"]];
-    private _reports=(_board get "fieldReports") select {(_x # 0) in ["Roadside resident","Field camera 01","Tethered balloon 01","Harbour Watch","Nasua receiving book"]};
+    private _reports=(_board get "fieldReports") select {(_x # 0) in ["Roadside resident","Field camera 01","Tethered balloon 01","Harbour Watch","Nasua receiving book","Ema Viri"]};
     private _latest="No field report received yet.";
     if (_reports isNotEqualTo []) then {
         private _byTime=_reports apply {[_x param [6,-1],_forEachIndex]};_byTime sort false;

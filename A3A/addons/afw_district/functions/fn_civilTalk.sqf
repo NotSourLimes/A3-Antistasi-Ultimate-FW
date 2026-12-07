@@ -59,6 +59,12 @@ if (_rec getOrDefault ["checkIn",false]) exitWith {
 };
 private _memory=_rec getOrDefault ["roadMemory",[]];
 if (_memory isEqualTo []) exitWith {
+    private _last=(AFW_state get "overdue") getOrDefault ["lastDeskReport",""];
+    private _report=(AFW_state get "fieldReports") getOrDefault [_last,[]];
+    if (_id=="NAS" && {_report isNotEqualTo []}) exitWith {
+        private _when=_report # 1;
+        format ["My last call was %1/%2 at %3. %4",_when # 2,_when # 1,[_when # 3+(_when # 4)/60,"HH:MM"] call BIS_fnc_timeToString,_report # 3]
+    };
     private _run=AFW_state getOrDefault ["serviceRun",createHashMap];
     if (_id=="MOM" && {_run getOrDefault ["witness",""]!=""}) then {_run set ["witnessShared",true];_run get "witness"} else {format ["%1: It's been quiet here. I haven't seen anything I can tell you about.",_name]}
 };
