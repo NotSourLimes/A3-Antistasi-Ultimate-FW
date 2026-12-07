@@ -18,7 +18,8 @@ private _service=AFW_state getOrDefault ["serviceRun",createHashMap];
 if (count _service > 0) then {
     _lines pushBack (_service get "note");
     _lines pushBack (_service getOrDefault ["assignmentNote","Sela Manu: We can cover Nasua or collect people from Momea. If the station car is away and transport is funded, we will collect them. Otherwise we will cover the workshop."]);
-    { private _note=_service getOrDefault [_x,""]; if (_note != "") then {_lines pushBack _note} } forEach ["fieldNote","receiverReport","witness","shopNote","caseNote"];
+    { private _note=_service getOrDefault [_x,""]; if (_note != "") then {_lines pushBack _note} } forEach ["fieldNote","receiverReport","shopNote","caseNote"];
+    if (_service getOrDefault ["witnessShared",false]) then {_lines pushBack (_service get "witness")};
     if ((_service get "phase") in ["scheduled","delivery","patrol"]) then {
         _map pushBack ["clinic-road",(AFW_state get "anchors") get "enquiryRoad","Momea workshop | reported service route"];
     };
