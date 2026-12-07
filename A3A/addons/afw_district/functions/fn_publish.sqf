@@ -152,6 +152,7 @@ if (_shift getOrDefault ["contactStarted",false] && {(_aid getOrDefault ["stage"
     {private _u=AFW_reliefObjects getOrDefault [_x,objNull];if ((_aid getOrDefault ["stage",""]!="walking" || {_aid get "id"==_x}) && {alive _u} && {canMove _u} && {damage _u>=0.46} && {lifeState _u!="INCAPACITATED"}) then {_nearHelp pushBack _u}} forEach (_shift getOrDefault ["allies",[]]);
 };
 _view set ["turningBook",if (_shift getOrDefault ["phase",""]=="closed" && {_shift getOrDefault ["next",""] in ["paired road patrol","patrol held for lack of crew"]}) then {AFW_shiftLocal getOrDefault ["truck",objNull]} else {objNull}];
+_view set ["watchMinute",floor ((AFW_state getOrDefault ["fieldClock",0])/60)];
 _view set ["watchWounded",_nearHelp];_view set ["watchEscort",_aid getOrDefault ["stage",""]];
 private _kit=AFW_state get "fieldKit";
 _view set ["camera",[_kit get "state",_kit get "holder",+(_kit get "position")]];
