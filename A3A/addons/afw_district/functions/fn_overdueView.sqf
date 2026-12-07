@@ -15,7 +15,7 @@ private _invite=_fresh && {_call # 0=="available"} && {!_watchWarned};
 private _last=if (_call isEqualTo []) then {""} else {private _d=_call # 2;format [" Last call %1/%2 %3. %4",_d # 2,_d # 1,[_d # 3+(_d # 4)/60,"HH:MM"] call BIS_fnc_timeToString,_call # 3]};
 private _message=if (_invite) then {_last} else {
     if (_fresh) then {_last+" You can leave and ask the station for Miri's signed stop from Local actions."}
-    else {if (_call isNotEqualTo [] && {_call # 0!="available"}) exitWith {"The last warning has not been updated."+_last+" No current appointment."}; "Collection office: No current appointment. The marker is the workplace. Ask the station for the signed stop from Local actions, or check back later."}
+    else {if (_call isNotEqualTo [] && {_call # 0!="available"}) exitWith {"The last warning has not been updated."+_last+" No current appointment."}; "Nasua workshop desk, 07:00–18:00. No current appointment. You can follow dated district road reports. For an open collection, ask the station for the signed stop in Local actions."}
 };
 if (_watchWarned) then {
     private _when=_warning # 1;

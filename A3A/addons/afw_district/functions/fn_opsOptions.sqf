@@ -102,14 +102,14 @@ if (_mode == "supplier") then {
         private _pos=_board getOrDefault [_key,[]];
         if (_pos isNotEqualTo []) then {[format ["Locate %1 (grid %2)",_label,mapGridPosition _pos],_key,"knownSite","Known workplace. Check dated reports before travelling."] call _add};
     } forEach [["turningSite","Nasua receiving book"],["station","La Rochelle station"]];
-    private _reports=(_board get "fieldReports") select {(_x # 0) in ["Roadside resident","Field camera 01","Tethered balloon 01","Harbour Watch","Nasua receiving book"]};
+    private _reports=(_board get "fieldReports") select {(_x # 0) in ["Roadside resident","Field camera 01","Tethered balloon 01","Harbour Watch","Nasua receiving book","Ema Viri"]};
     private _latest="No field report received yet.";
     if (_reports isNotEqualTo []) then {
         private _byTime=_reports apply {[_x param [6,-1],_forEachIndex]};_byTime sort false;
         (_reports # (_byTime # 0 # 1)) params ["_source","_when","_grid","_line"];
         _latest=format ["%1, %2/%3 %4, grid %5: %6",_source,_when # 2,_when # 1,[_when # 3+(_when # 4)/60,"HH:MM"] call BIS_fnc_timeToString,_grid,_line];
     };
-    ["Read district road reports","road","tablet",_latest+" Check the Nasua turning or the La Rochelle service bay. The workshop table keeps the turning receipt."] call _add;
+    ["Read district road reports","road","tablet",_latest+" Follow the sighting now, or speak to Ema during desk hours. When you return, the receiving book at Nasua lists the result actually filed."] call _add;
     ["Check the workshop appointment","desk","supplierUI",(_board get "overdue") # 9] call _add;
     ["View supplier and ledger","details","supplierUI","Review the team's credits, past payments and the pickup."] call _add;
     if ((_board get "delivery") isNotEqualTo []) then {

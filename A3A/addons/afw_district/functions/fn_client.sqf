@@ -109,6 +109,7 @@ if (!hasInterface) exitWith {};
             };
             if (_role=="clerk") then {
                 _target addAction ["Sign the Watch casualty in with Ema",_send,["watchReceive","freeField"],4,true,true,"","alive _this && {((AFW_board # 1) getOrDefault ['watchEscort',''])=='walking'}",6];
+                _target addAction ["Ask Ema about the road",_send,["askRoad-NAS","freeField"],3,true,true,"","alive _target && {isNull objectParent _this} && {(((AFW_board # 1) get 'overdue') # 8)}",6];
                 _target addAction ["Ask Ema who came back",_send,["watchBook","freeField"],1,false,true,"","alive _this",6];
             };
             private _actions=switch (_role) do {

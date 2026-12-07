@@ -99,6 +99,22 @@ private _restoredOfficers = [];
             if (_replacement) then {
                 _actor lock ([2, 0] select (AFW_state get "transportDelivered"));
                 _actor setPlateNumber "AFW HQ02";
+                [_actor,AFW_state getOrDefault ["supplierCargo",[[],[],[],[]]]] call HALs_store_fnc_addContainerCargo;
+                if (!_pending) then {
+                    private _hits=AFW_state getOrDefault ["supplierHits",[[],[]]];
+                    // Restore local damage before enabling the brief parking protection.
+                    // Skip pristine hit points: several selections alias the same physical wheel.
+                    _actor allowDamage true;
+                    _actor setDamage _damage;
+                    private _nativeHits=(getAllHitPointsDamage _actor) param [0,[]];
+                    {
+                        private _amount=(_hits # 1) # _forEachIndex;
+                        if (_amount>0 && {_nativeHits param [_forEachIndex,""]==_x}) then {
+                            _actor setHitIndex [_forEachIndex,_amount,false];
+                        };
+                    } forEach (_hits # 0);
+                    _actor allowDamage false;
+                };
                 if (!_pending) then {
                     _actor setVectorUp (surfaceNormal (getPosATL _actor));
                     // Settled parking restores keep their recorded location.

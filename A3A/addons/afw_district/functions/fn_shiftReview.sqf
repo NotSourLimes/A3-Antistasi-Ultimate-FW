@@ -25,7 +25,7 @@ private _serial=(_s getOrDefault ["serial",1])+1;private _ticket=format ["LR-SHI
 private _mileage=_s getOrDefault ["distance",if (_atYard && {"origin" in _s}) then {(_s get "origin") distance2D _pos} else {0}];
 // An inspection comes due after a kilometre driven, or when the tank is low.
 private _service=_atYard && {count _fit>=2} && {_mileage>=1000 || {_s getOrDefault ["fuel",1]<0.35}};
-private _relief=_atBase && {count _fit<2} && {(AFW_state get "roadDuty") getOrDefault ["control",""]=="held"};
+private _relief=_atBase && {count _fit<2} && {(_s getOrDefault ["serviceDone",false]) || {(AFW_state get "roadDuty") getOrDefault ["control",""]=="held"}};
 if (!_service && {!_relief}) exitWith {_s set ["reviewNote","Hold the available vehicle and crew."]};
 private _ids=[];
 if (_service) then {
