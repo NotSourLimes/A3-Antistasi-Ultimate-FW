@@ -109,7 +109,7 @@ if (_mode == "supplier") then {
         (_reports # (_byTime # 0 # 1)) params ["_source","_when","_grid","_line"];
         _latest=format ["%1, %2/%3 %4, grid %5: %6",_source,_when # 2,_when # 1,[_when # 3+(_when # 4)/60,"HH:MM"] call BIS_fnc_timeToString,_grid,_line];
     };
-    ["Read district road reports","road","tablet",_latest+" Check the Nasua turning or the La Rochelle service bay. The workshop table keeps the turning receipt."] call _add;
+    ["Read district road reports","road","tablet",_latest+" Follow the sighting now, or speak to Ema during desk hours. When you return, the receiving book at Nasua lists the result actually filed."] call _add;
     ["Check the workshop appointment","desk","supplierUI",(_board get "overdue") # 9] call _add;
     ["View supplier and ledger","details","supplierUI","Review the team's credits, past payments and the pickup."] call _add;
     if ((_board get "delivery") isNotEqualTo []) then {
