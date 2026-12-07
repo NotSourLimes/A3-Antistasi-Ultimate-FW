@@ -99,6 +99,11 @@ private _restoredOfficers = [];
             if (_replacement) then {
                 _actor lock ([2, 0] select (AFW_state get "transportDelivered"));
                 _actor setPlateNumber "AFW HQ02";
+                [_actor,AFW_state getOrDefault ["supplierCargo",[[],[],[],[]]]] call HALs_store_fnc_addContainerCargo;
+                if (!_pending) then {
+                    private _hits=AFW_state getOrDefault ["supplierHits",[[],[]]];
+                    {_actor setHitPointDamage [_x,(_hits # 1) # _forEachIndex]} forEach (_hits # 0);
+                };
                 if (!_pending) then {
                     _actor setVectorUp (surfaceNormal (getPosATL _actor));
                     // Settled parking restores keep their recorded location.

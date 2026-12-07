@@ -14,6 +14,11 @@ private _car = AFW_objects getOrDefault [AFW_profile get "carId", objNull];
         continue
     };
     if !((_roster get _x) # 0) then { continue };
+    if (_x==AFW_profile get "transportId") then {
+        AFW_state set ["supplierCargo",[_actor] call HALs_store_fnc_getContainerCargo];
+        private _hits=getAllHitPointsDamage _actor;
+        if (count _hits==3) then {AFW_state set ["supplierHits",[_hits # 0,_hits # 2]]};
+    };
     private _isMan = _actor isKindOf "Man";
     private _pos = getPosATL _actor;
     // Vehicles can be parked on elevated surfaces. Only ground walking actors on restore.
